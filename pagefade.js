@@ -6,6 +6,8 @@
    page starts under the rectangle.
    Between pages it also keeps the page's own color on screen while Cargo brings the page's background in (Cargo shows
    white for a moment on every page change, the back button too), so the screen never flashes white.
+   The older white-layout pages (white, or no background of their own in Cargo) get no rectangle: going to them or from
+   them the page simply changes.
 
    It stands on its own: it does not change site.js, the hamburger, the menu, the clock or the cursor, and it never holds
    back, changes or cancels a click or the address. Whatever goes wrong, the page carries on as if this file were not
@@ -39,6 +41,7 @@
   var PRESS_MAX = 1000;     // a mouse button held down on a link keeps the rectangle up this long at the most
   var RUN_MAX = 2500;       // a run of clicks (less than 0.6 s apart) can keep the rectangle up this long at the most
   var AHEAD_MAX = 24;       // the colors of at most this many linked pages are looked up ahead, per page
+  var WHITE = 235;          // a page this light in every channel (white, near-white) is one of the older white-layout pages
   var STORE_KEY = "fx-page-colors", CARRY_KEY = "fx-fade-carry";
   var API = "https://api.cargo.site/v1/pages/";   // where Cargo itself reads a page from
 
@@ -219,6 +222,14 @@
     var h = learned["*plain"];
     return h && /^#[0-9a-f]{6}$/i.test(h) ? fromHex(h) : { r: 255, g: 255, b: 255 };
   }
+  function ownColor(pg) {   // a page's own color: its wallpaper color; for a page with no background of its own, the plain one
+    var w = wallColor(pg);
+    if (w || !pg || pg.querySelector(".backdrop")) return w;
+    return plainOf(pg) || plainColor();
+  }
+  // The older white-layout pages (white or near-white, or with no background of their own: Cargo's plain white) get no
+  // rectangle at all - neither going to them nor leaving them: the page simply changes, as Cargo does it.
+  function isWhite(c) { return !!c && Math.min(c.r, c.g, c.b) >= WHITE; }
   // The page on screen has stayed the same for a moment: its color is remembered for its address (once per page change)
   function learnNow(pg, w, key, now) {
     if (cycle || !pg) return;
@@ -268,6 +279,7 @@
           if (!c) return;
           learn(path, c);
           if (cycle && cycle.path === path && cycle.guess && !off) {   // the rectangle is already up in a guessed color: it turns into this one
+            if (isWhite(c)) { drop(); return; }   // (or goes: an older white-layout page)
             cycle.guess = false;
             cycle.vc = c;
             if (!cycle.arrivedAt) veil.style.backgroundColor = rgb(c);
@@ -294,6 +306,7 @@
     try { if (navigator.connection && navigator.connection.saveData) { aheadCount = AHEAD_MAX; return; } } catch (e) {}
     if (off || cycle) return;
     var as = document.getElementsByTagName("a"), sig = pagesKey() + "|" + as.length;
+    if (isWhite(ownColor(currentPage()))) { aheadSig = sig; return; }   // an older white-layout page: no rectangle from it, nothing to look up
     for (var i = 0; i < as.length; i++) {
       if (inFlight >= 2 || aheadCount >= AHEAD_MAX) return;   // (the rest next time)
       var p = pathFor(as[i]);
@@ -394,6 +407,16 @@
     bridgeHold = 0;
     if (veil) hide(null, ms("--fx-fade-out", FADE_OUT));
   }
+  function drop() {   // no rectangle after all (the page is one of the older white-layout pages): it goes at once, nothing is carried over
+    seq++;
+    cycle = null;
+    lastEnd = performance.now();
+    clearTimeout(watchdog);
+    bridgeHold = 0;
+    try { sessionStorage.removeItem(CARRY_KEY); } catch (e) {}
+    if (veil) hide(null, 120);
+    check();
+  }
   function cancelPress() {   // a press that is not going to be a click (drag, moved away, released elsewhere): the rectangle goes at once
     if (!cycle || cycle.how !== "down" || cycle.clickAt) return;
     seq++;
@@ -421,8 +444,8 @@
     var live = !!cycle || opacityNow() >= 0.02;
     if (!runStart || (!live && now - lastEnd > 600)) runStart = now;
     if (now - runStart > RUN_MAX) return;   // (a long run of clicks cannot keep the rectangle up)
-    var dest = colorOf(path), c = dest || wallColor(currentPage()) || pageColor();
-    if (!c) return;
+    var dest = colorOf(path), here = ownColor(currentPage()) || pageColor(), c = dest || here;
+    if (!c || isWhite(dest) || isWhite(here)) return;   // the older white-layout pages: no rectangle to them or from them
     var my = ++seq;
     clearTimeout(watchdog);
     cycle = { id: my, t0: now, path: path, how: how, clickAt: how === "click" ? now : 0, addr0: location.pathname + location.search,
@@ -473,6 +496,7 @@
       if (there && cy.how === "load") there = parseFloat(getComputedStyle(document.body).opacity) >= 0.99 && !root.classList.contains("wf-initial-load");
       if (!there) cy.arrivedAt = 0;
       else if (!cy.arrivedAt && now - Math.max(cy.keyAt, cy.hexAt) >= SETTLE_MS) cy.arrivedAt = now;
+      if (cy.arrivedAt && isWhite(ownColor(pg))) { drop(); return; }   // an older white-layout page came in (its color was not known): no rectangle over it
       var op = opacityNow();
       // The new page came before the rectangle was all the way up (a page Cargo already had, opened with a tap or the
       // keyboard): the rectangle is there at once, in the page's own color, so the new page is never seen half-covered -

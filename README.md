@@ -72,8 +72,14 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
   color of the page being opened, over the whole screen and away again: the old page eases into the color (0.14
   seconds), the page changes underneath, and the color eases away to show the new page (0.22 seconds), each with a
   soft start and a soft landing. The color is the new page's background (its wallpaper color in Cargo): #D6C6B0,
-  #2B2A28, #5E6B4E, #A0522D, or whatever the page is (white for a page with no background of its own). For those
-  moments it covers everything on the screen, the hamburger too (never the cursor).
+  #2B2A28, #5E6B4E, #A0522D, or whatever the page is. For those moments it covers everything on the screen, the
+  hamburger too (never the cursor).
+  - **Not for the older white-layout pages.** Pages with a white (or near-white) background, or with no background
+    of their own in Cargo (Cargo shows those on plain white), are the older design: going to them or from them the
+    page simply changes, with no rectangle. Today that is /welcome, /project, /muse, /metgo-concept and
+    /home+sentimental. Once they are deleted this rule has nothing left to do; the limit is `WHITE` in `pagefade.js`
+    (every color channel at least 235). If such a page's color is not known yet when it is clicked (it is normally
+    looked up ahead, see below), the rectangle goes again the moment the page turns out to be white.
   - **It waits for the new page.** The color stays until the new page has come in, is showing, has stopped changing
     and the pictures in view have loaded (it waits for those 0.35 seconds at most), so the old page never shows again
     half-way and nothing pops in afterwards - and then it goes straight away. However slow the page, it goes at the
@@ -105,11 +111,12 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     changes or cancels a click, never changes the address or the page, and does not change `site.js`, the hamburger,
     the menu, the clock or the cursor. Everything in it is wrapped, so whatever goes wrong the page carries on as if
     it were not there. To switch it off, remove its line from the HTML panel; nothing else changes.
-  - **Left alone (no rectangle):** links to other sites, new-tab clicks (ctrl / cmd / shift), downloads and files,
-    `#anchor` links, links to the page already showing (except a plain link that loads it again, as above), the menu
-    page, links inside an svg or in text being edited, the back and forward buttons, the very first load of the site,
-    and visitors who ask for less motion (they still get no white flash). Cargo overlays other than the site menu
-    open without changing the address: list them in `SKIP_PATHS` at the top of `pagefade.js`.
+  - **Left alone (no rectangle):** the older white-layout pages (above), links to other sites, new-tab clicks (ctrl /
+    cmd / shift), downloads and files, `#anchor` links, links to the page already showing (except a plain link that
+    loads it again, as above), the menu page, links inside an svg or in text being edited, the back and forward
+    buttons, the very first load of the site, and visitors who ask for less motion (they still get no white flash).
+    Cargo overlays other than the site menu open without changing the address: list them in `SKIP_PATHS` at the top
+    of `pagefade.js`.
   - **Timing:** `FADE_IN`, `FADE_OUT` and `MAX_WAIT` at the top of `pagefade.js` (the two fades can also be set in a
     stylesheet: `:root { --fx-fade-in: 140ms; --fx-fade-out: 220ms; }`).
   - If Cargo has a page transition of its own switched on, turn it off, so the rectangle is the only one.
