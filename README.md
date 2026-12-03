@@ -68,41 +68,50 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
   block, tan digital panel with olive time, line, date and dot; sienna menu - the same with a near-black face
   and sienna dots, sweeping hand and middle dot. They are the `--fx-clock-*` colors in `site.css` (site.js
   puts the menu's color on `<html>` as `data-fx-menu-bg`).
-- **Page change fade** (`pagefade.js`) - clicking a link to another page of the site fades a plain rectangle over
-  the whole page and away again, about a quarter of a second in all: it eases in over the page and its
-  content (120ms), the page changes underneath, and it eases away (130ms). The rectangle is the color of the page
-  being opened (its background / wallpaper): #D6C6B0, #2B2A28, #5E6B4E, #A0522D, or whatever the page is.
-  - **It stands completely on its own.** It is its own script, loaded with its own line (see "Loading it"). It does
-    not touch `site.js`, the hamburger, the menu, the clock or the cursor; it never holds back, changes or cancels
-    a click, and never changes the address or the page - it only watches, and draws a rectangle that cannot be
-    clicked and sits just under the hamburger. Everything in it is wrapped so that whatever goes wrong the page
-    carries on as if the file were not there, and a watchdog always clears the rectangle. To switch it off,
-    remove its one line from the HTML panel; nothing else changes.
-  - **How the page's color is known:** read from the page itself and remembered in the visitor's browser
-    (`localStorage`, `fx-page-colors`; a color is remembered once the page and its address have stayed the same
-    for about a second and a half, with a single page showing), so from the second visit
-    the rectangle has the right color from the first moment. The very first time a page is opened the rectangle
-    starts in the current page's color and turns into the new page's as it goes. To have it right from the first
-    click, list the page in `PAGE_COLORS` at the top of `pagefade.js` (`"/about-me": "#D6C6B0"`).
-  - **When it starts and ends:** with a mouse it starts when the button goes down (a press and release take about
-    a tenth of a second), so it is already coming up when the page changes; with touch or the keyboard it starts
-    with the click and comes up fast, so the page change is under the color from the start. It goes once the new
-    page has come in, is showing and has stopped changing - and in any case no later than 0.35 seconds after it
-    started (then 0.13 seconds to fade): the rectangle never stays, however slow the page is (on a slow page the
-    old page can show again for a moment before the new one arrives). A press that does not lead to a click (a
-    drag, moving away, releasing elsewhere) cancels it at once; a click that leads nowhere just flashes and goes;
-    a long run of presses (the same link pressed again and again) cannot keep it up beyond about 1.3 seconds. If the page has another color than the one
-    the rectangle had (a page never seen before, or recolored in Cargo) the rectangle turns into the page's real
-    color as it goes. This also keeps the hamburger safe: on the pairs of colors that go together (olive and tan,
-    near-black and sienna) the hamburger is the same color as the rectangle, so it fades with the page for these
-    fractions of a second and is back with the new page.
+- **Page change fade** (`pagefade.js`) - clicking a link to another page of the site fades a plain rectangle, in the
+  color of the page being opened, over the whole screen and away again: the old page eases into the color (0.14
+  seconds), the page changes underneath, and the color eases away to show the new page (0.22 seconds), each with a
+  soft start and a soft landing. The color is the new page's background (its wallpaper color in Cargo): #D6C6B0,
+  #2B2A28, #5E6B4E, #A0522D, or whatever the page is (white for a page with no background of its own). For those
+  moments it covers everything on the screen, the hamburger too (never the cursor).
+  - **It waits for the new page.** The color stays until the new page has come in, is showing, has stopped changing
+    and the pictures in view have loaded (it waits for those 0.35 seconds at most), so the old page never shows again
+    half-way and nothing pops in afterwards - and then it goes straight away. However slow the page, it goes at the
+    latest 1.2 seconds after it started. A whole change usually takes about half a second to a second, most of it
+    Cargo loading the page.
+  - **No white flash.** On every page change Cargo shows plain white behind the new page for a moment while it fades
+    the page's background in (with the back button too). While that happens the page's own color is kept behind it,
+    so the screen never flashes white. The back and forward buttons get only this, no rectangle.
+  - **ABOUT and WORKS in the menu** make the browser load the whole page anew (that is how Cargo opens these links;
+    WORKS on the home page loads the home page again). The color comes up over the old page, the new page is loaded
+    under it, and the color goes once the new page is ready. For this the script is loaded without `defer` (see
+    "Loading it in Cargo"); with `defer` it still works, but one white frame can show as the new page starts.
+  - **How the color is known:** from Cargo, where Cargo itself reads the page from - for the pages the current page
+    links to, a moment after it has come in (small requests, two at a time), and for any link the pointer comes onto.
+    It is remembered in the visitor's browser (`localStorage`, `fx-page-colors`) and kept up to date from the page
+    itself whenever it is open, so each page is asked for only once. Visitors whose browser asks to save data are not
+    looked ahead for. If the color cannot be read, the rectangle starts in the current page's color and turns into
+    the new page's as it goes. A page can also be given a fixed color: list it in `PAGE_COLORS` at the top of
+    `pagefade.js` (`"/about-me": "#D6C6B0"`).
+  - **When it starts:** with a mouse as the button goes down (a click takes about a tenth of a second, so the color is
+    already coming up when the page changes); with touch or the keyboard with the click, a little quicker (0.09
+    seconds). A page Cargo already has (opened before in the same visit) can appear at once, before the color is all
+    the way up: then the color is simply there and the new page fades in from it, so a page is never seen
+    half-covered. A press that does not become a click (dragging, moving away) takes the color away at once, and a
+    long run of clicks cannot keep it up beyond about 2.5 seconds.
+  - **It can never stay.** It goes at the latest 1.2 seconds after it started on a page change, 3 seconds while a
+    whole new page is still loading, and 1 second while a mouse button is held on a link; a watchdog clears it; and
+    its stylesheet takes it away 5 seconds after it came up, even if the script has stopped. It never holds back,
+    changes or cancels a click, never changes the address or the page, and does not change `site.js`, the hamburger,
+    the menu, the clock or the cursor. Everything in it is wrapped, so whatever goes wrong the page carries on as if
+    it were not there. To switch it off, remove its line from the HTML panel; nothing else changes.
   - **Left alone (no rectangle):** links to other sites, new-tab clicks (ctrl / cmd / shift), downloads and files,
-    `#anchor` links, links to the page already showing (also `/` and `/home`), the menu page, links inside an svg
-    or in text being edited, the end of a drag, the back and forward buttons, the very first load of the site,
-    and visitors who ask for less motion. Cargo overlays other than the site menu open without changing the
-    address: list them in `SKIP_PATHS` at the top of `pagefade.js`.
-  - **A link that makes the browser load a whole new page** just changes page as the browser always does: the
-    rectangle starts, and the new page replaces it (nothing is carried over, so nothing blinks).
+    `#anchor` links, links to the page already showing (except a plain link that loads it again, as above), the menu
+    page, links inside an svg or in text being edited, the back and forward buttons, the very first load of the site,
+    and visitors who ask for less motion (they still get no white flash). Cargo overlays other than the site menu
+    open without changing the address: list them in `SKIP_PATHS` at the top of `pagefade.js`.
+  - **Timing:** `FADE_IN`, `FADE_OUT` and `MAX_WAIT` at the top of `pagefade.js` (the two fades can also be set in a
+    stylesheet: `:root { --fx-fade-in: 140ms; --fx-fade-out: 220ms; }`).
   - If Cargo has a page transition of its own switched on, turn it off, so the rectangle is the only one.
 - **Typing titles on the home page** (`typewriter.js`) - on /home the two title sentences, "ZIANGZHU... is a
   multidisciplinary graphic designer" and "Who constructs bridges between curiosities, identities, and aesthetics.",
@@ -142,10 +151,12 @@ commit id (a fixed id avoids stale cached copies):
 ```
 
 The page change fade is a separate, optional third line (its own file, so it can be added or removed without
-touching the two above):
+touching the two above). It has no `defer`: it runs before the page is first drawn, so a page loaded anew (ABOUT /
+WORKS in the menu) starts in the right color. It is small, and until the page has been read in it only adds its own
+stylesheet. With `defer` it works too, except that one white frame can show at the start of a page loaded anew.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/pagefade.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/pagefade.js"></script>
 ```
 
 The typing titles are another separate, optional line:
