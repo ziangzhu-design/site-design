@@ -98,6 +98,11 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
       circle is as tall as the letters.
     - **Colors:** the menu's text color, so it follows the same pairs as the menu: #5E6B4E menu - #D6C6B0, #D6C6B0 -
       #5E6B4E, #2B2A28 - #A0522D, #A0522D - #2B2A28; on any other background the menu's own #D6C6B0.
+    - **Line:** under the switch, a line like the menu's own two above it: it is an `<hr>` as they are, so Cargo draws
+      it the way it draws them on each page (2px on the home and works pages, 1px elsewhere), as wide as they are and
+      as the clock, and in the menu's colors as they are (the four pairs; Cargo's own color on any other background).
+      It sits 0.5rem under the switch's line, as the menu's last line sits under WORKS, and as far above the clock as
+      the menu's first line is above the capitals of ABOUT (0.5rem + 0.177em).
     - **Place:** it slides in and out with the clock and is always as wide as it: TICKING starts at the clock's left
       edge, and ON / OFF end exactly at its right edge - by the last stroke of the letters, not just their box (N and
       F end a little inside it, so each word is measured in the browser and set over by the difference). The circle

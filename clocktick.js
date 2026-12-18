@@ -8,10 +8,11 @@
    The press on the hamburger that opens the menu is what lets the browser make a sound (no sound before that). The
    ticking comes up softly as the clock arrives and dies away quickly and smoothly as soon as the menu is closed - by
    the X, Escape, a click outside, a link in the menu, or the page going - with nothing ringing on after.
-   Right above the clock is its switch, "TICKING  (circle) ON": in the type of ABOUT and WORKS and the menu's colors,
-   it slides in and out with the clock; TICKING starts where the clock starts and ON / OFF end where it ends. A click
-   on the circle turns the ticking off completely (it dies away and the sound card stops; the circle empties, OFF fades
-   in) and on again, and the visitor's choice is remembered (in their browser) on every page and the next visit.
+   Right above the clock is its switch, "TICKING  (circle) ON": in the type of ABOUT and WORKS and the menu's colors, it
+   slides in and out with the clock, with a line under it like the menu's own lines; TICKING starts where the clock
+   starts and ON / OFF end where it ends. A click on the circle turns the ticking off completely (it dies away and the
+   sound card stops; the circle empties, OFF fades in) and on again, and the visitor's choice is remembered (in their
+   browser) on every page and the next visit.
 
    The sound is made right here in the browser (there is no sound file to load). It stands on its own: apart from its
    switch (its own layer, with its own style) it never changes the page, the clock, the menu or the hamburger, nor
@@ -383,8 +384,15 @@
     // the last stroke of each word exactly on the clock's right edge (N and F end a little inside their box: fitWords)
     '.fx-tick-on { transform: translateX(var(--fx-tick-on-x, 0em)); }',
     '.fx-tick-off { transform: translateX(var(--fx-tick-off-x, 0em)); }',
-    // the clock's own room under the switch (its picture is 442 / 1003 as tall as it is wide) and the gap above it
-    '.fx-tick-room { height: 0; padding-top: calc(44.068% + 0.16em); }',
+    // The line under the switch is an <hr> like the menu's own two, so Cargo draws it exactly as it draws them (its hr
+    // style: 2px on the home and works pages, 1px elsewhere), as wide as they are and 0.5rem under the letters' line,
+    // like the menu's last line under WORKS; and as far above the clock as the menu's first line is above ABOUT's
+    // capitals (0.5rem + 0.177em). In the menu's colors as theirs are (site.css does this for the menu's own lines).
+    '.fx-tick .fx-tick-rule { margin-bottom: calc(0.5rem + 0.177em) !important; }',
+    'html.fx-menu-themed .fx-tick .fx-tick-rule { border-color: var(--fx-menu-ink) !important; color: var(--fx-menu-ink) !important; }',
+    'html.fx-menu-themed .fx-tick .fx-tick-rule[data-fx-rule="fill"] { background-color: var(--fx-menu-ink) !important; }',
+    // the clock's own room under it (its picture is 442 / 1003 as tall as it is wide)
+    '.fx-tick-room { height: 0; padding-top: 44.068%; }',
     '@media (max-height: 520px) { .fx-tick { display: none; } }',
     '@media (prefers-reduced-motion: reduce) { .fx-tick { transition: none; } .fx-tick-dot { transition: background-color ' + SWITCH_FADE + 'ms ease; } }',
     '@media print { .fx-tick { display: none; } }'
@@ -407,6 +415,7 @@
         '<span class="fx-tick-dot" data-fx-reflect aria-hidden="true"></span>' +   // (data-fx-reflect: the cursor inverts over it, as over the hamburger)
         '<span class="fx-tick-state" aria-hidden="true"><span class="fx-tick-on">ON</span><span class="fx-tick-off">OFF</span></span>' +
         '</button></div>' +
+        '<hr class="fx-tick-rule" aria-hidden="true">' +
         '<div class="fx-tick-room" aria-hidden="true"></div>';
       sw = box.querySelector(".fx-tick-switch");
       showChoice();
@@ -425,6 +434,7 @@
       document.body.appendChild(box);
       followClock();
       fitWords();
+      markRule();
       // measured again once Inter Light is in (asked for now, so it is there before the menu opens)
       if (document.fonts && document.fonts.load) {
         document.fonts.load('300 1em "FX Inter"').then(fitWords, function () {});
@@ -469,6 +479,16 @@
       box.style.setProperty("--fx-tick-d", (wOff - wOn + xOn - xOff).toFixed(4) + "em");
     } catch (e) { warn(e); }
   }
+  // Which way Cargo draws the line on this page - a border (home and works pages) or a filled strip (elsewhere) - so it
+  // is colored the same way as the menu's own lines (site.js marks theirs the same way)
+  function markRule() {
+    try {
+      var hr = box && box.querySelector(".fx-tick-rule");
+      if (!hr) return;
+      var kind = parseFloat(getComputedStyle(hr).borderTopWidth) > 0 ? "border" : "fill";
+      if (hr.getAttribute("data-fx-rule") !== kind) hr.setAttribute("data-fx-rule", kind);
+    } catch (e) { warn(e); }
+  }
   function showChoice() { if (sw) sw.setAttribute("aria-checked", allowed ? "true" : "false"); }
   // A click on the circle: OFF - the ticking dies away (and stays off); ON - it comes up again. This press is also what
   // lets the browser play it, if the menu was opened while it was off.
@@ -498,7 +518,7 @@
       var up = clockUp();
       if (up === wasUp) return;
       wasUp = up;
-      if (up) { followClock(); fitWords(); }
+      if (up) { followClock(); fitWords(); markRule(); }
       if (!up) { leaving = false; clearTimeout(leaveTimer); }
       update();
     }).observe(root, { attributes: true, attributeFilter: ["class"] });
