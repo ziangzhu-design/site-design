@@ -21,7 +21,8 @@
   // ---- what can be set here ------------------------------------------------------------------------------
   var BEATS = 8;         // beats a second while the second hand sweeps: 8 = 28,800 an hour, the beat of IWC's modern
                          // in-house movements (6 = 21,600, a vintage watch; 5 = 18,000, a slow hand-wound calibre)
-  var VOLUME = 0.4;      // how loud the ticking is, 0 to 1
+  var VOLUME = 0.08;     // how loud the ticking is, 0 to 1: 0.08 is soft, in the background (0.04 barely there,
+                         // 0.16 clearly present; each doubling is a clear step louder)
   var FADE_IN = 400;     // ms the ticking takes to come up as the clock arrives
   var FADE_OUT = 180;    // ms the ticking takes to die away once the menu is closed
   var TONE = 1;          // 1 = as made; lower is deeper and warmer (0.9), higher is finer and brighter (1.1)

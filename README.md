@@ -85,8 +85,8 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     after. It is silent while the tab is in the background (it comes back with the tab) and wherever the clock is
     hidden (screens 520px tall or less). On an iPhone the silent switch mutes it, as it does any web page sound.
   - **What can be set:** at the top of `clocktick.js`: `BEATS` (8; 6 = 21,600 an hour, a vintage watch; 1 = one
-    slow tick a second), `VOLUME` (0.4, from 0 to 1), `FADE_IN` (400ms), `FADE_OUT` (180ms) and `TONE` (1; lower is
-    deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1).
+    slow tick a second), `VOLUME` (0.08, soft and in the background; from 0 to 1), `FADE_IN` (400ms), `FADE_OUT`
+    (180ms) and `TONE` (1; lower is deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1).
   - **It stands on its own:** it is its own script with its own line in the HTML panel. It never changes the clock,
     the menu, the hamburger or the page, nor anything `site.js`, `pagefade.js` or `typewriter.js` do: it only
     listens for the clock being up (the class `fx-clock-up` that `site.js` puts on `<html>`). If anything in it goes
