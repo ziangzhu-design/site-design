@@ -7,6 +7,7 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
 - `site.js` - behavior
 - `pagefade.js` - the page change fade (a separate, optional script: see below)
 - `typewriter.js` - the typing title sentences on the home page (a separate, optional script: see below)
+- `clocktick.js` - the ticking sound of the clock in the menu (a separate, optional script: see below)
 
 ## What's in it
 - **Navigation bar** - fixed to the top with a hamburger on the right. The hamburger changes
@@ -68,6 +69,29 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
   block, tan digital panel with olive time, line, date and dot; sienna menu - the same with a near-black face
   and sienna dots, sweeping hand and middle dot. They are the `--fx-clock-*` colors in `site.css` (site.js
   puts the menu's color on `<html>` as `data-fx-menu-bg`).
+- **Ticking sound of the menu clock** (`clocktick.js`) - while the clock in the menu is up, it ticks like a fine Swiss
+  mechanical watch: the beat of the movement, eight times a second (28,800 beats an hour, the beat of IWC's modern
+  in-house movements), each beat the three tiny knocks of a lever escapement (unlocking, impulse, drop) ringing
+  briefly through the steel - soft and clean, alternately "tick" and "tock", and never two exactly alike. The sound
+  is made in the browser; there is no sound file to load.
+  - **In step with the second hand:** the beats and the hand read the same time (the visitor's own clock), so each
+    whole second the hand reaches falls on a beat, and the sweep and the ticking stay together however long the menu
+    is open. For visitors whose device asks for less motion the hand moves once a second, and then the clock ticks
+    once a second, with the hand.
+  - **On and off:** the press on the hamburger that opens the menu is what lets the browser play a sound (browsers
+    allow no sound before a press), so it never starts by itself. The ticking comes up softly as the clock arrives
+    (0.4 seconds) and, as soon as the menu is closed - by the X, Escape, a click outside, a link in the menu (ABOUT /
+    WORKS) or the page going - it dies away quickly and smoothly (0.18 seconds), with no click and nothing ringing on
+    after. It is silent while the tab is in the background (it comes back with the tab) and wherever the clock is
+    hidden (screens 520px tall or less). On an iPhone the silent switch mutes it, as it does any web page sound.
+  - **What can be set:** at the top of `clocktick.js`: `BEATS` (8; 6 = 21,600 an hour, a vintage watch; 1 = one
+    slow tick a second), `VOLUME` (0.4, from 0 to 1), `FADE_IN` (400ms), `FADE_OUT` (180ms) and `TONE` (1; lower is
+    deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1).
+  - **It stands on its own:** it is its own script with its own line in the HTML panel. It never changes the clock,
+    the menu, the hamburger or the page, nor anything `site.js`, `pagefade.js` or `typewriter.js` do: it only
+    listens for the clock being up (the class `fx-clock-up` that `site.js` puts on `<html>`). If anything in it goes
+    wrong, or the browser cannot play sound, the site carries on silently, exactly as before. To switch it off,
+    remove its line.
 - **Page change fade** (`pagefade.js`) - clicking a link to another page of the site fades a plain rectangle, in the
   color of the page being opened, over the whole screen and away again: the old page eases into the color (0.14
   seconds), the page changes underneath, and the color eases away to show the new page (0.22 seconds), each with a
@@ -170,4 +194,10 @@ The typing titles are another separate, optional line:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/typewriter.js" defer></script>
+```
+
+The ticking sound of the menu clock is another separate, optional line:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/clocktick.js" defer></script>
 ```
