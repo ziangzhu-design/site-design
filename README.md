@@ -98,11 +98,12 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     - **Colors:** the menu's text color, so it follows the same pairs as the menu: #5E6B4E menu - #D6C6B0, #D6C6B0 -
       #5E6B4E, #2B2A28 - #A0522D, #A0522D - #2B2A28; on any other background the menu's own #D6C6B0.
     - **Place:** it slides in and out with the clock and is always as wide as it. Where TICKING, the circle and OFF
-      fit on one line with a clear gap (a phone; a computer screen about 1600px wide or more) they share one line;
-      otherwise (the menu's text is big: most laptops) the circle and ON / OFF go onto the line under TICKING,
-      spaced like ABOUT and WORKS. It works with the keyboard (Tab, then Space or Enter; a focus ring like the
-      menu's) and with screen readers (a switch named "Ticking sound"), and the cursor grows over it like over a
-      link.
+      fit on one line with a clear gap they share one line; otherwise the circle and ON / OFF go onto the line under
+      TICKING, spaced like ABOUT and WORKS. Cargo's text size on this site follows the window's height (on a computer
+      1rem is 1.44% of it), so it is the window's shape that decides: one line on a phone and in a window about 7:4 or
+      wider (most monitors and Windows laptops, a 1440 x 900 MacBook Air in Chrome); two lines in a squarer one (a
+      newer MacBook's window, by 1 or 2%). It works with the keyboard (Tab, then Space or Enter; a focus ring like the
+      menu's) and with screen readers (a switch named "Ticking sound"), and the cursor grows over it like over a link.
   - **What can be set:** at the top of `clocktick.js`: `BEATS` (8; 6 = 21,600 an hour, a vintage watch; 1 = one
     slow tick a second), `VOLUME` (0.04, quiet, in the background; from 0 to 1), `FADE_IN` (400ms), `FADE_OUT`
     (180ms), `TONE` (1; lower is deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1), `SWITCH`
