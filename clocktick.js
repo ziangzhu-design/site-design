@@ -9,8 +9,9 @@
    ticking comes up softly as the clock arrives and dies away quickly and smoothly as soon as the menu is closed - by
    the X, Escape, a click outside, a link in the menu, or the page going - with nothing ringing on after.
    Right above the clock is its switch, "TICKING  (circle) ON": in the type of ABOUT and WORKS and the menu's colors,
-   it slides in and out with the clock. A click on the circle turns the ticking off (the circle empties, OFF fades in)
-   and on again, and the visitor's choice is remembered (in their browser) on every page and the next visit.
+   it slides in and out with the clock; TICKING starts where the clock starts and ON / OFF end where it ends. A click
+   on the circle turns the ticking off completely (it dies away and the sound card stops; the circle empties, OFF fades
+   in) and on again, and the visitor's choice is remembered (in their browser) on every page and the next visit.
 
    The sound is made right here in the browser (there is no sound file to load). It stands on its own: apart from its
    switch (its own layer, with its own style) it never changes the page, the clock, the menu or the hamburger, nor
@@ -310,8 +311,10 @@
   // -0.054em) at the menu's text size (--fx-menu-font); ON / OFF the same size and spacing in Inter Light; the circle is
   // as tall as the letters. All in the menu's text color (--fx-menu-ink: the four color pairs of site.js). It is its own
   // layer, placed and sliding exactly like the clock (the measures of .fx-clock-dock in site.css), and keeps the clock's
-  // own room free beneath it. Where one line would not fit the clock's width with a clear gap (the menu's text is big),
-  // the circle and ON / OFF go onto a second line, under TICKING.
+  // own room free beneath it. TICKING starts at the clock's left edge; ON / OFF end at its right edge - their last
+  // stroke, not just their box (fitWords) - and the circle keeps the same distance from the word, so it glides a little
+  // as OFF (wider) and ON take each other's place. Where one line would not fit the clock's width with a clear gap (the
+  // menu's text is big), the circle and ON / OFF go onto a second line, still ending at the clock's right edge.
   function readChoice() { try { return localStorage.getItem(KEY) !== "off"; } catch (e) { return true; } }
   function saveChoice(v) { try { localStorage.setItem(KEY, v ? "on" : "off"); } catch (e) {} }
   var SWITCH_CSS = [
@@ -344,7 +347,9 @@
     '  transform: none;',
     '  transition: transform var(--fx-menu-ms, 0.5s) cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.3s ease, visibility 0s;',
     '}',
-    '.fx-tick-row { display: flex; flex-wrap: wrap; align-items: flex-start; }',
+    // TICKING, a clear gap at least, then the circle and ON / OFF pushed to the clock's right edge (onto the line under
+    // TICKING if they do not fit beside it)
+    '.fx-tick-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 0.75em; row-gap: 0; }',
     // (Cargo's text style gives TICKING its font, weight and spacing, as it does ABOUT and WORKS; these are only a backup)
     ':where(.fx-tick-label) { font-family: Inter, sans-serif; font-weight: 600; letter-spacing: -0.054em; }',
     '.fx-tick .fx-tick-label {',
@@ -352,9 +357,8 @@
     '  font-size: 1em !important; line-height: 1.1 !important; color: inherit !important;',
     '  white-space: nowrap; pointer-events: auto;',
     '}',
-    '.fx-tick-gap { flex: 1 0 0.75em; max-width: 1.67em; }',
     '.fx-tick .fx-tick-switch {',
-    '  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 1.1em;',
+    '  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 1.1em; margin-left: auto;',
     '  font-size: 1em; line-height: 1.1; color: inherit; white-space: nowrap; cursor: pointer; pointer-events: auto;',
     '  -webkit-tap-highlight-color: transparent;',
     '}',
@@ -362,19 +366,27 @@
     '.fx-tick-dot {',
     '  box-sizing: border-box; flex: none; width: 0.75em; height: 0.75em; margin-right: 0.364em; border-radius: 50%;',
     '  border: max(1px, 0.03em) solid currentColor; background-color: currentColor;',
-    '  transition: background-color ' + SWITCH_FADE + 'ms ease;',
+    '  transition: background-color ' + SWITCH_FADE + 'ms ease, transform ' + SWITCH_FADE + 'ms ease;',
     '}',
     '.fx-tick-switch[aria-checked="false"] .fx-tick-dot { background-color: transparent; }',
-    '.fx-tick-state { display: inline-grid; justify-items: start; }',
+    // ON is narrower than OFF: the circle moves up to it, keeping the same distance from the word (--fx-tick-d: fitWords)
+    '.fx-tick-switch[aria-checked="true"] .fx-tick-dot { transform: translateX(var(--fx-tick-d, 0em)); }',
+    '.fx-tick-state { display: inline-grid; justify-items: end; }',
     '.fx-tick-state > span {',
     '  grid-area: 1 / 1; font-family: "FX Inter", Inter, sans-serif; font-weight: 300; letter-spacing: -0.054em; line-height: 1.1;',
-    '  transition: opacity ' + SWITCH_FADE + 'ms ease;',
+    '  transition: opacity ' + Math.round(SWITCH_FADE * 0.6) + 'ms ease;',
     '}',
     '.fx-tick-switch[aria-checked="true"] .fx-tick-off, .fx-tick-switch[aria-checked="false"] .fx-tick-on { opacity: 0; }',
+    // the words fade through: the one going fades out at once, the one coming fades in as the other has all but gone
+    // (the two never stand on top of each other); the circle fills or empties, and moves, over the whole time
+    '.fx-tick-switch[aria-checked="true"] .fx-tick-on, .fx-tick-switch[aria-checked="false"] .fx-tick-off { transition-delay: ' + Math.round(SWITCH_FADE * 0.4) + 'ms; }',
+    // the last stroke of each word exactly on the clock's right edge (N and F end a little inside their box: fitWords)
+    '.fx-tick-on { transform: translateX(var(--fx-tick-on-x, 0em)); }',
+    '.fx-tick-off { transform: translateX(var(--fx-tick-off-x, 0em)); }',
     // the clock's own room under the switch (its picture is 442 / 1003 as tall as it is wide) and the gap above it
     '.fx-tick-room { height: 0; padding-top: calc(44.068% + 0.16em); }',
     '@media (max-height: 520px) { .fx-tick { display: none; } }',
-    '@media (prefers-reduced-motion: reduce) { .fx-tick { transition: none; } }',
+    '@media (prefers-reduced-motion: reduce) { .fx-tick { transition: none; } .fx-tick-dot { transition: background-color ' + SWITCH_FADE + 'ms ease; } }',
     '@media print { .fx-tick { display: none; } }'
   ].join("\n");
   var box = null, following = false;
@@ -391,7 +403,6 @@
       box.innerHTML =
         '<div class="fx-tick-row">' +
         '<span class="fx-tick-label cmsubtitlebasic" aria-hidden="true">TICKING</span>' +
-        '<span class="fx-tick-gap" aria-hidden="true"></span>' +
         '<button type="button" class="fx-tick-switch" role="switch" aria-label="Ticking sound">' +
         '<span class="fx-tick-dot" data-fx-reflect aria-hidden="true"></span>' +   // (data-fx-reflect: the cursor inverts over it, as over the hamburger)
         '<span class="fx-tick-state" aria-hidden="true"><span class="fx-tick-on">ON</span><span class="fx-tick-off">OFF</span></span>' +
@@ -413,6 +424,12 @@
       });
       document.body.appendChild(box);
       followClock();
+      fitWords();
+      // measured again once Inter Light is in (asked for now, so it is there before the menu opens)
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('300 1em "FX Inter"').then(fitWords, function () {});
+        if (document.fonts.ready) document.fonts.ready.then(fitWords, function () {});
+      }
     } catch (e) { warn(e); }
   }
   // As wide as the clock also when Cargo's own menu page is the menu (site.js then gives the clock that page's width)
@@ -426,6 +443,31 @@
     };
     copy();
     new MutationObserver(copy).observe(dock, { attributes: true, attributeFilter: ["style"] });
+  }
+  // ON / OFF end exactly at the clock's right edge, by their last stroke: Inter's N and F end a little inside their box
+  // (and browsers differ on the letter-spacing after a last letter), so each word's ink is measured and the word moved
+  // by the difference; the circle then keeps the same distance from ON as from OFF. In em, so it holds at any size.
+  var pen = null;
+  function fitWords() {
+    try {
+      if (!box) return;
+      var on = box.querySelector(".fx-tick-on"), off = box.querySelector(".fx-tick-off"), cs = getComputedStyle(on);
+      var fs = parseFloat(cs.fontSize), wOn = on.getBoundingClientRect().width / fs, wOff = off.getBoundingClientRect().width / fs;
+      if (!fs || !wOn || !wOff) return;                       // not laid out (hidden on a short screen): next time
+      if (!pen) pen = document.createElement("canvas").getContext("2d");
+      if (!pen) return;
+      pen.font = "300 100px " + cs.fontFamily;
+      var ls = parseFloat(cs.letterSpacing) / fs || 0;
+      var ink = function (w) {                                 // from the word's start to its last stroke, in em
+        var r = pen.measureText(w).actualBoundingBoxRight;
+        return typeof r === "number" ? r / 100 + (w.length - 1) * ls : NaN;
+      };
+      var xOn = wOn - ink("ON"), xOff = wOff - ink("OFF");
+      if (!isFinite(xOn) || !isFinite(xOff) || Math.abs(xOn) > 0.3 || Math.abs(xOff) > 0.3) return;   // not measurable here
+      box.style.setProperty("--fx-tick-on-x", xOn.toFixed(4) + "em");
+      box.style.setProperty("--fx-tick-off-x", xOff.toFixed(4) + "em");
+      box.style.setProperty("--fx-tick-d", (wOff - wOn + xOn - xOff).toFixed(4) + "em");
+    } catch (e) { warn(e); }
   }
   function showChoice() { if (sw) sw.setAttribute("aria-checked", allowed ? "true" : "false"); }
   // A click on the circle: OFF - the ticking dies away (and stays off); ON - it comes up again. This press is also what
@@ -456,7 +498,7 @@
       var up = clockUp();
       if (up === wasUp) return;
       wasUp = up;
-      if (up) followClock();
+      if (up) { followClock(); fitWords(); }
       if (!up) { leaving = false; clearTimeout(leaveTimer); }
       update();
     }).observe(root, { attributes: true, attributeFilter: ["class"] });

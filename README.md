@@ -86,24 +86,29 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     after. It is silent while the tab is in the background (it comes back with the tab) and wherever the clock is
     hidden (screens 520px tall or less). On an iPhone the silent switch mutes it, as it does any web page sound.
   - **The switch:** right above the clock, "TICKING", then a circle and ON. A click on the circle (or on ON / OFF
-    beside it) turns the ticking off: the circle empties to a thin ring and OFF fades in (0.4 seconds), the
-    ticking dies away as on closing, and the menu stays open. Another click fills the circle, ON fades back in and
-    the ticking comes up again. The visitor's choice is remembered in their browser (`localStorage`, `fx-ticking`):
-    on every page, after a reload and on the next visit, and in their other tabs of the site. While it is OFF the
-    hamburger does not even start the sound card. It is ON for a first visit.
+    beside it) turns the ticking off completely: it dies away as on closing (0.18 seconds) and the sound card stops
+    altogether, while the menu stays open; the circle empties to a thin ring and ON gives way to OFF (0.4 seconds: ON
+    fades out, then OFF fades in, so the two words never stand on top of each other). Another click fills the circle,
+    ON fades back in and the ticking comes up again. The visitor's choice is remembered in their browser
+    (`localStorage`, `fx-ticking`): on every page, after a reload and on the next visit, and in their other tabs of
+    the site. While it is OFF the hamburger does not even start the sound card. It is ON for a first visit.
     - **Type:** TICKING is in the type of ABOUT and WORKS - Cargo's text style (`cmsubtitlebasic`: Inter SemiBold,
       letter-spacing -0.054em) at the menu's text size (`--fx-menu-font`) - so it changes with them. ON / OFF are the
       same size and spacing in Inter Light (from the same jsDelivr copy of Inter as the clock's digits), and the
       circle is as tall as the letters.
     - **Colors:** the menu's text color, so it follows the same pairs as the menu: #5E6B4E menu - #D6C6B0, #D6C6B0 -
       #5E6B4E, #2B2A28 - #A0522D, #A0522D - #2B2A28; on any other background the menu's own #D6C6B0.
-    - **Place:** it slides in and out with the clock and is always as wide as it. Where TICKING, the circle and OFF
-      fit on one line with a clear gap they share one line; otherwise the circle and ON / OFF go onto the line under
-      TICKING, spaced like ABOUT and WORKS. Cargo's text size on this site follows the window's height (on a computer
-      1rem is 1.44% of it), so it is the window's shape that decides: one line on a phone and in a window about 7:4 or
-      wider (most monitors and Windows laptops, a 1440 x 900 MacBook Air in Chrome); two lines in a squarer one (a
-      newer MacBook's window, by 1 or 2%). It works with the keyboard (Tab, then Space or Enter; a focus ring like the
-      menu's) and with screen readers (a switch named "Ticking sound"), and the cursor grows over it like over a link.
+    - **Place:** it slides in and out with the clock and is always as wide as it: TICKING starts at the clock's left
+      edge, and ON / OFF end exactly at its right edge - by the last stroke of the letters, not just their box (N and
+      F end a little inside it, so each word is measured in the browser and set over by the difference). The circle
+      keeps the same distance from the word, so as the narrower ON and the wider OFF take each other's place it glides
+      0.38em, with the fade. Where TICKING, the circle and OFF fit on one line with a clear gap they share one line;
+      otherwise the circle and ON / OFF go onto the line under TICKING, still ending at the clock's right edge, spaced
+      like ABOUT and WORKS. Cargo's text size on this site follows the window's height (on a computer 1rem is 1.44% of
+      it), so it is the window's shape that decides: one line on a phone and in a window about 7:4 or wider (most
+      monitors and Windows laptops, a 1440 x 900 MacBook Air in Chrome); two lines in a squarer one (a newer MacBook's
+      window, by 1 or 2%). It works with the keyboard (Tab, then Space or Enter; a focus ring like the menu's) and
+      with screen readers (a switch named "Ticking sound"), and the cursor grows over it like over a link.
   - **What can be set:** at the top of `clocktick.js`: `BEATS` (8; 6 = 21,600 an hour, a vintage watch; 1 = one
     slow tick a second), `VOLUME` (0.04, quiet, in the background; from 0 to 1), `FADE_IN` (400ms), `FADE_OUT`
     (180ms), `TONE` (1; lower is deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1), `SWITCH`
