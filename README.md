@@ -7,7 +7,8 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
 - `site.js` - behavior
 - `pagefade.js` - the page change fade (a separate, optional script: see below)
 - `typewriter.js` - the typing title sentences on the home page (a separate, optional script: see below)
-- `clocktick.js` - the ticking sound of the clock in the menu (a separate, optional script: see below)
+- `clocktick.js` - the ticking sound of the clock in the menu and its ON / OFF switch (a separate, optional script:
+  see below)
 
 ## What's in it
 - **Navigation bar** - fixed to the top with a hamburger on the right. The hamburger changes
@@ -84,14 +85,33 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     WORKS) or the page going - it dies away quickly and smoothly (0.18 seconds), with no click and nothing ringing on
     after. It is silent while the tab is in the background (it comes back with the tab) and wherever the clock is
     hidden (screens 520px tall or less). On an iPhone the silent switch mutes it, as it does any web page sound.
+  - **The switch:** right above the clock, "TICKING", then a circle and ON. A click on the circle (or on ON / OFF
+    beside it) turns the ticking off: the circle empties to a thin ring and OFF fades in (0.4 seconds), the
+    ticking dies away as on closing, and the menu stays open. Another click fills the circle, ON fades back in and
+    the ticking comes up again. The visitor's choice is remembered in their browser (`localStorage`, `fx-ticking`):
+    on every page, after a reload and on the next visit, and in their other tabs of the site. While it is OFF the
+    hamburger does not even start the sound card. It is ON for a first visit.
+    - **Type:** TICKING is in the type of ABOUT and WORKS - Cargo's text style (`cmsubtitlebasic`: Inter SemiBold,
+      letter-spacing -0.054em) at the menu's text size (`--fx-menu-font`) - so it changes with them. ON / OFF are the
+      same size and spacing in Inter Light (from the same jsDelivr copy of Inter as the clock's digits), and the
+      circle is as tall as the letters.
+    - **Colors:** the menu's text color, so it follows the same pairs as the menu: #5E6B4E menu - #D6C6B0, #D6C6B0 -
+      #5E6B4E, #2B2A28 - #A0522D, #A0522D - #2B2A28; on any other background the menu's own #D6C6B0.
+    - **Place:** it slides in and out with the clock and is always as wide as it. Where TICKING, the circle and OFF
+      fit on one line with a clear gap (a phone; a computer screen about 1600px wide or more) they share one line;
+      otherwise (the menu's text is big: most laptops) the circle and ON / OFF go onto the line under TICKING,
+      spaced like ABOUT and WORKS. It works with the keyboard (Tab, then Space or Enter; a focus ring like the
+      menu's) and with screen readers (a switch named "Ticking sound"), and the cursor grows over it like over a
+      link.
   - **What can be set:** at the top of `clocktick.js`: `BEATS` (8; 6 = 21,600 an hour, a vintage watch; 1 = one
-    slow tick a second), `VOLUME` (0.08, soft and in the background; from 0 to 1), `FADE_IN` (400ms), `FADE_OUT`
-    (180ms) and `TONE` (1; lower is deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1).
-  - **It stands on its own:** it is its own script with its own line in the HTML panel. It never changes the clock,
-    the menu, the hamburger or the page, nor anything `site.js`, `pagefade.js` or `typewriter.js` do: it only
-    listens for the clock being up (the class `fx-clock-up` that `site.js` puts on `<html>`). If anything in it goes
-    wrong, or the browser cannot play sound, the site carries on silently, exactly as before. To switch it off,
-    remove its line.
+    slow tick a second), `VOLUME` (0.04, quiet, in the background; from 0 to 1), `FADE_IN` (400ms), `FADE_OUT`
+    (180ms), `TONE` (1; lower is deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1), `SWITCH`
+    (true; false = no switch, always on) and `SWITCH_FADE` (400ms).
+  - **It stands on its own:** it is its own script with its own line in the HTML panel. Apart from adding its switch
+    (a layer of its own above the clock, with its own style) it never changes the clock, the menu, the hamburger or
+    the page, nor anything `site.js`, `pagefade.js` or `typewriter.js` do: it listens for the clock being up (the
+    class `fx-clock-up` that `site.js` puts on `<html>`). If anything in it goes wrong, or the browser cannot play
+    sound, the site carries on silently, exactly as before. To switch it all off, remove its line.
 - **Page change fade** (`pagefade.js`) - clicking a link to another page of the site fades a plain rectangle, in the
   color of the page being opened, over the whole screen and away again: the old page eases into the color (0.14
   seconds), the page changes underneath, and the color eases away to show the new page (0.22 seconds), each with a

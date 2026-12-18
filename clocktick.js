@@ -8,11 +8,15 @@
    The press on the hamburger that opens the menu is what lets the browser make a sound (no sound before that). The
    ticking comes up softly as the clock arrives and dies away quickly and smoothly as soon as the menu is closed - by
    the X, Escape, a click outside, a link in the menu, or the page going - with nothing ringing on after.
+   Right above the clock is its switch, "TICKING  (circle) ON": in the type of ABOUT and WORKS and the menu's colors,
+   it slides in and out with the clock. A click on the circle turns the ticking off (the circle empties, OFF fades in)
+   and on again, and the visitor's choice is remembered (in their browser) on every page and the next visit.
 
-   The sound is made right here in the browser (there is no sound file to load). It stands on its own: it never changes
-   the page, the clock, the menu or the hamburger, nor anything site.js, pagefade.js or typewriter.js do - it only
-   listens (for the class fx-clock-up that site.js puts on <html> while the clock is up). Whatever goes wrong, the site
-   carries on, silently, exactly as before. Plain ES5, so it parses everywhere. */
+   The sound is made right here in the browser (there is no sound file to load). It stands on its own: apart from its
+   switch (its own layer, with its own style) it never changes the page, the clock, the menu or the hamburger, nor
+   anything site.js, pagefade.js or typewriter.js do - it listens for the class fx-clock-up that site.js puts on <html>
+   while the clock is up. Whatever goes wrong, the site carries on, silently, exactly as before. Plain ES5, so it
+   parses everywhere. */
 (function () {
   "use strict";
   if (window.__fxTickLoaded) return;
@@ -21,11 +25,13 @@
   // ---- what can be set here ------------------------------------------------------------------------------
   var BEATS = 8;         // beats a second while the second hand sweeps: 8 = 28,800 an hour, the beat of IWC's modern
                          // in-house movements (6 = 21,600, a vintage watch; 5 = 18,000, a slow hand-wound calibre)
-  var VOLUME = 0.08;     // how loud the ticking is, 0 to 1: 0.08 is soft, in the background (0.04 barely there,
-                         // 0.16 clearly present; each doubling is a clear step louder)
+  var VOLUME = 0.04;     // how loud the ticking is, 0 to 1: 0.04 is quiet, in the background - a fine watch nearby
+                         // (0.02 almost nothing, 0.08 clearly there; each doubling is a clear step louder)
   var FADE_IN = 400;     // ms the ticking takes to come up as the clock arrives
   var FADE_OUT = 180;    // ms the ticking takes to die away once the menu is closed
   var TONE = 1;          // 1 = as made; lower is deeper and warmer (0.9), higher is finer and brighter (1.1)
+  var SWITCH = true;     // the TICKING ON / OFF switch above the clock (false: no switch, the ticking is always on)
+  var SWITCH_FADE = 400; // ms the switch takes to fade between ON and OFF
   // ----------------------------------------------------------------------------------------------------------
 
   var LAG = 15;          // ms: the screen shows the hand a frame after its time is read, so each beat sounds that much later
@@ -47,6 +53,9 @@
   var lastAt = -1;         // sound-card time of the last beat handed over
   var booked = [];         // beats handed over and not yet over: { src, at }
   var lastKind = [-1, -1], leaving = false, leaveTimer = 0, restTimer = 0, wasUp = false;
+  var KEY = "fx-ticking";  // where the visitor's choice is kept (localStorage): "off", or "on"
+  var allowed = !SWITCH || readChoice();   // the visitor wants the ticking (the switch is ON)
+  var sw = null;           // the switch's button, once it is made
 
   function warn(e) { try { console.warn("[fx] clock tick:", e); } catch (x) {} }
   function quiet(p) { if (p && p.then) p.then(null, function () {}); }   // a refused resume() or suspend() is no error here
@@ -253,7 +262,7 @@
     var d = document.querySelector(".fx-clock-dock");
     return !!d && getComputedStyle(d).display !== "none";
   }
-  function wanted() { return clockUp() && !leaving && !document.hidden && clockSeen(); }
+  function wanted() { return allowed && clockUp() && !leaving && !document.hidden && clockSeen(); }
   function update() {
     try {
       var want = wanted();
@@ -282,6 +291,7 @@
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest(".fx-nav-burger")) {
+        if (!allowed) return;                                 // switched off: no sound card at all
         if ((e.type === "pointerdown" && e.pointerType !== "mouse") || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
         unlock();
         return;
@@ -295,7 +305,150 @@
     } catch (err) { warn(err); }
   }
 
+  // ---- the switch above the clock: TICKING  (circle) ON / OFF ---------------------------------------------------
+  // TICKING is in the type of ABOUT and WORKS (Cargo's text style cmsubtitlebasic: Inter SemiBold, letter-spacing
+  // -0.054em) at the menu's text size (--fx-menu-font); ON / OFF the same size and spacing in Inter Light; the circle is
+  // as tall as the letters. All in the menu's text color (--fx-menu-ink: the four color pairs of site.js). It is its own
+  // layer, placed and sliding exactly like the clock (the measures of .fx-clock-dock in site.css), and keeps the clock's
+  // own room free beneath it. Where one line would not fit the clock's width with a clear gap (the menu's text is big),
+  // the circle and ON / OFF go onto a second line, under TICKING.
+  function readChoice() { try { return localStorage.getItem(KEY) !== "off"; } catch (e) { return true; } }
+  function saveChoice(v) { try { localStorage.setItem(KEY, v ? "on" : "off"); } catch (e) {} }
+  var SWITCH_CSS = [
+    // Inter Light, for ON / OFF: from the same copy of Inter as the clock's digits (jsDelivr, npm @fontsource/inter)
+    '@font-face { font-family: "FX Inter"; font-style: normal; font-weight: 300; font-display: swap;',
+    '  src: url("https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-300-normal.woff2") format("woff2"); }',
+    '.fx-tick {',
+    '  position: fixed;',
+    '  right: var(--fx-menu-pad, 1.5rem);',
+    '  bottom: calc(var(--fx-menu-pad, 1.5rem) + 0.5rem + env(safe-area-inset-bottom, 0px));',
+    '  width: calc(var(--fx-clock-w, max(var(--fx-menu-w, 30%), 280px)) - 2 * var(--fx-menu-pad, 1.5rem));',
+    '  max-width: calc(100vw - 2 * var(--fx-menu-pad, 1.5rem));',
+    '  z-index: 2147482990;',
+    '  pointer-events: none;',
+    '  direction: ltr;',
+    '  text-align: left;',
+    '  font-size: var(--fx-menu-font, clamp(2.25rem, 4vw, 4.5rem));',
+    '  line-height: 1.1;',
+    '  color: var(--fx-menu-ink, #D6C6B0);',
+    '  -webkit-font-smoothing: antialiased;',
+    '  -moz-osx-font-smoothing: grayscale;',
+    '  visibility: hidden;',
+    '  opacity: 0;',
+    '  transform: translateX(calc(100% + 2 * var(--fx-menu-pad, 1.5rem)));',
+    '  transition: transform var(--fx-menu-ms, 0.5s) cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.3s ease, visibility 0s linear var(--fx-menu-ms, 0.5s);',
+    '}',
+    'html.fx-clock-up .fx-tick {',
+    '  visibility: visible;',
+    '  opacity: 1;',
+    '  transform: none;',
+    '  transition: transform var(--fx-menu-ms, 0.5s) cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.3s ease, visibility 0s;',
+    '}',
+    '.fx-tick-row { display: flex; flex-wrap: wrap; align-items: flex-start; }',
+    // (Cargo's text style gives TICKING its font, weight and spacing, as it does ABOUT and WORKS; these are only a backup)
+    ':where(.fx-tick-label) { font-family: Inter, sans-serif; font-weight: 600; letter-spacing: -0.054em; }',
+    '.fx-tick .fx-tick-label {',
+    '  display: block; margin: 0 !important; padding: 0 !important;',
+    '  font-size: 1em !important; line-height: 1.1 !important; color: inherit !important;',
+    '  white-space: nowrap; pointer-events: auto;',
+    '}',
+    '.fx-tick-gap { flex: 1 0 0.75em; max-width: 1.67em; }',
+    '.fx-tick .fx-tick-switch {',
+    '  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 1.1em;',
+    '  font-size: 1em; line-height: 1.1; color: inherit; white-space: nowrap; cursor: pointer; pointer-events: auto;',
+    '  -webkit-tap-highlight-color: transparent;',
+    '}',
+    '.fx-tick .fx-tick-switch:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }',
+    '.fx-tick-dot {',
+    '  box-sizing: border-box; flex: none; width: 0.75em; height: 0.75em; margin-right: 0.364em; border-radius: 50%;',
+    '  border: max(1px, 0.03em) solid currentColor; background-color: currentColor;',
+    '  transition: background-color ' + SWITCH_FADE + 'ms ease;',
+    '}',
+    '.fx-tick-switch[aria-checked="false"] .fx-tick-dot { background-color: transparent; }',
+    '.fx-tick-state { display: inline-grid; justify-items: start; }',
+    '.fx-tick-state > span {',
+    '  grid-area: 1 / 1; font-family: "FX Inter", Inter, sans-serif; font-weight: 300; letter-spacing: -0.054em; line-height: 1.1;',
+    '  transition: opacity ' + SWITCH_FADE + 'ms ease;',
+    '}',
+    '.fx-tick-switch[aria-checked="true"] .fx-tick-off, .fx-tick-switch[aria-checked="false"] .fx-tick-on { opacity: 0; }',
+    // the clock's own room under the switch (its picture is 442 / 1003 as tall as it is wide) and the gap above it
+    '.fx-tick-room { height: 0; padding-top: calc(44.068% + 0.16em); }',
+    '@media (max-height: 520px) { .fx-tick { display: none; } }',
+    '@media (prefers-reduced-motion: reduce) { .fx-tick { transition: none; } }',
+    '@media print { .fx-tick { display: none; } }'
+  ].join("\n");
+  var box = null, following = false;
+  function makeSwitch() {
+    try {
+      if (!SWITCH || box || !document.body) return;
+      var st = document.createElement("style");
+      st.setAttribute("data-fx", "tick");
+      st.textContent = SWITCH_CSS;
+      (document.head || root).appendChild(st);
+      box = document.createElement("div");
+      box.className = "fx-tick";
+      box.setAttribute("data-fx", "tick");
+      box.innerHTML =
+        '<div class="fx-tick-row">' +
+        '<span class="fx-tick-label cmsubtitlebasic" aria-hidden="true">TICKING</span>' +
+        '<span class="fx-tick-gap" aria-hidden="true"></span>' +
+        '<button type="button" class="fx-tick-switch" role="switch" aria-label="Ticking sound">' +
+        '<span class="fx-tick-dot" data-fx-reflect aria-hidden="true"></span>' +   // (data-fx-reflect: the cursor inverts over it, as over the hamburger)
+        '<span class="fx-tick-state" aria-hidden="true"><span class="fx-tick-on">ON</span><span class="fx-tick-off">OFF</span></span>' +
+        '</button></div>' +
+        '<div class="fx-tick-room" aria-hidden="true"></div>';
+      sw = box.querySelector(".fx-tick-switch");
+      showChoice();
+      sw.addEventListener("click", toggle);
+      var row = box.firstChild;
+      // A click on the switch (or on TICKING beside it) is a click in the menu, not outside it: the menu stays open
+      row.addEventListener("click", function (e) { e.stopPropagation(); });
+      // Cargo's own menu page, if that is the menu, closes on a press outside it: its presses are kept from it too
+      ["pointerdown", "mousedown", "touchstart"].forEach(function (type) {
+        row.addEventListener(type, function (e) { if (!document.querySelector(".fx-menu.fx-open")) e.stopPropagation(); });
+      });
+      // The page behind stays put while the menu is open, with the pointer over the switch too
+      ["wheel", "touchmove"].forEach(function (type) {
+        row.addEventListener(type, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      });
+      document.body.appendChild(box);
+      followClock();
+    } catch (e) { warn(e); }
+  }
+  // As wide as the clock also when Cargo's own menu page is the menu (site.js then gives the clock that page's width)
+  function followClock() {
+    var dock = document.querySelector(".fx-clock-dock");
+    if (!box || following || !dock) return;
+    following = true;
+    var copy = function () {
+      var w = dock.style.getPropertyValue("--fx-clock-w");
+      if (w) box.style.setProperty("--fx-clock-w", w); else box.style.removeProperty("--fx-clock-w");
+    };
+    copy();
+    new MutationObserver(copy).observe(dock, { attributes: true, attributeFilter: ["style"] });
+  }
+  function showChoice() { if (sw) sw.setAttribute("aria-checked", allowed ? "true" : "false"); }
+  // A click on the circle: OFF - the ticking dies away (and stays off); ON - it comes up again. This press is also what
+  // lets the browser play it, if the menu was opened while it was off.
+  function toggle() {
+    try {
+      allowed = !allowed;
+      saveChoice(allowed);
+      showChoice();
+      if (allowed) unlock();
+      update();
+    } catch (e) { warn(e); silence(); }
+  }
+
   try {
+    if (document.body) makeSwitch(); else document.addEventListener("DOMContentLoaded", makeSwitch);
+    // The same choice in another tab of the site: follow it here too
+    window.addEventListener("storage", function (e) {
+      if (!SWITCH || (e.key !== KEY && e.key !== null)) return;
+      allowed = readChoice();
+      showChoice();
+      update();
+    });
     // On window, before anything else on the page: the hamburger's own handlers keep its presses to themselves
     ["pointerdown", "mousedown", "keydown", "touchend", "click"].forEach(function (type) { window.addEventListener(type, press, true); });
     wasUp = clockUp();
@@ -303,6 +456,7 @@
       var up = clockUp();
       if (up === wasUp) return;
       wasUp = up;
+      if (up) followClock();
       if (!up) { leaving = false; clearTimeout(leaveTimer); }
       update();
     }).observe(root, { attributes: true, attributeFilter: ["class"] });
