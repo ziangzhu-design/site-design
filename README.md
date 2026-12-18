@@ -7,6 +7,8 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
 - `site.js` - behavior
 - `pagefade.js` - the page change fade (a separate, optional script: see below)
 - `typewriter.js` - the typing title sentences on the home page (a separate, optional script: see below)
+- `clocktick.js` - the ticking sound of the clock in the menu and its ON / OFF switch (a separate, optional script:
+  see below)
 
 ## What's in it
 - **Navigation bar** - fixed to the top with a hamburger on the right. The hamburger changes
@@ -68,6 +70,59 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
   block, tan digital panel with olive time, line, date and dot; sienna menu - the same with a near-black face
   and sienna dots, sweeping hand and middle dot. They are the `--fx-clock-*` colors in `site.css` (site.js
   puts the menu's color on `<html>` as `data-fx-menu-bg`).
+- **Ticking sound of the menu clock** (`clocktick.js`) - while the clock in the menu is up, it ticks like a fine Swiss
+  mechanical watch: the beat of the movement, eight times a second (28,800 beats an hour, the beat of IWC's modern
+  in-house movements), each beat the three tiny knocks of a lever escapement (unlocking, impulse, drop) ringing
+  briefly through the steel - soft and clean, alternately "tick" and "tock", and never two exactly alike. The sound
+  is made in the browser; there is no sound file to load.
+  - **In step with the second hand:** the beats and the hand read the same time (the visitor's own clock), so each
+    whole second the hand reaches falls on a beat, and the sweep and the ticking stay together however long the menu
+    is open. For visitors whose device asks for less motion the hand moves once a second, and then the clock ticks
+    once a second, with the hand.
+  - **On and off:** the press on the hamburger that opens the menu is what lets the browser play a sound (browsers
+    allow no sound before a press), so it never starts by itself. The ticking comes up softly as the clock arrives
+    (0.4 seconds) and, as soon as the menu is closed - by the X, Escape, a click outside, a link in the menu (ABOUT /
+    WORKS) or the page going - it dies away quickly and smoothly (0.18 seconds), with no click and nothing ringing on
+    after. It is silent while the tab is in the background (it comes back with the tab) and wherever the clock is
+    hidden (screens 520px tall or less). On an iPhone the silent switch mutes it, as it does any web page sound.
+  - **The switch:** right above the clock, "TICKING", then a circle and ON. A click on the circle (or on ON / OFF
+    beside it) turns the ticking off completely: it dies away as on closing (0.18 seconds) and the sound card stops
+    altogether, while the menu stays open; the circle empties to a thin ring and ON gives way to OFF (0.4 seconds: ON
+    fades out, then OFF fades in, so the two words never stand on top of each other). Another click fills the circle,
+    ON fades back in and the ticking comes up again. The visitor's choice is remembered in their browser
+    (`localStorage`, `fx-ticking`): on every page, after a reload and on the next visit, and in their other tabs of
+    the site. While it is OFF the hamburger does not even start the sound card. It is ON for a first visit.
+    - **Type:** TICKING is in the type of ABOUT and WORKS - Cargo's text style (`cmsubtitlebasic`: Inter SemiBold,
+      letter-spacing -0.054em) at the menu's text size (`--fx-menu-font`) - so it changes with them. ON / OFF are the
+      same size and spacing in Inter Light (from the same jsDelivr copy of Inter as the clock's digits), and the
+      circle is as tall as the letters.
+    - **Colors:** the menu's text color, so it follows the same pairs as the menu: #5E6B4E menu - #D6C6B0, #D6C6B0 -
+      #5E6B4E, #2B2A28 - #A0522D, #A0522D - #2B2A28; on any other background the menu's own #D6C6B0.
+    - **Line:** under the switch, a line like the menu's own two above it: it is an `<hr>` as they are, so Cargo draws
+      it the way it draws them on each page (2px on the home and works pages, 1px elsewhere), as wide as they are and
+      as the clock, and in the menu's colors as they are (the four pairs; Cargo's own color on any other background).
+      It sits 0.5rem under the switch's line, as the menu's last line sits under WORKS, and as far above the clock as
+      the menu's first line is above the capitals of ABOUT (0.5rem + 0.177em).
+    - **Place:** it slides in and out with the clock and is always as wide as it: TICKING starts at the clock's left
+      edge, and ON / OFF end exactly at its right edge - by the last stroke of the letters, not just their box (N and
+      F end a little inside it, so each word is measured in the browser and set over by the difference). The circle
+      keeps the same distance from the word, so as the narrower ON and the wider OFF take each other's place it glides
+      0.38em, with the fade. Where TICKING, the circle and OFF fit on one line with a clear gap they share one line;
+      otherwise the circle and ON / OFF go onto the line under TICKING, still ending at the clock's right edge, spaced
+      like ABOUT and WORKS. Cargo's text size on this site follows the window's height (on a computer 1rem is 1.44% of
+      it), so it is the window's shape that decides: one line on a phone and in a window about 7:4 or wider (most
+      monitors and Windows laptops, a 1440 x 900 MacBook Air in Chrome); two lines in a squarer one (a newer MacBook's
+      window, by 1 or 2%). It works with the keyboard (Tab, then Space or Enter; a focus ring like the menu's) and
+      with screen readers (a switch named "Ticking sound"), and the cursor grows over it like over a link.
+  - **What can be set:** at the top of `clocktick.js`: `BEATS` (8; 6 = 21,600 an hour, a vintage watch; 1 = one
+    slow tick a second), `VOLUME` (0.04, quiet, in the background; from 0 to 1), `FADE_IN` (400ms), `FADE_OUT`
+    (180ms), `TONE` (1; lower is deeper and warmer, e.g. 0.9, higher is finer and brighter, e.g. 1.1), `SWITCH`
+    (true; false = no switch, always on) and `SWITCH_FADE` (400ms).
+  - **It stands on its own:** it is its own script with its own line in the HTML panel. Apart from adding its switch
+    (a layer of its own above the clock, with its own style) it never changes the clock, the menu, the hamburger or
+    the page, nor anything `site.js`, `pagefade.js` or `typewriter.js` do: it listens for the clock being up (the
+    class `fx-clock-up` that `site.js` puts on `<html>`). If anything in it goes wrong, or the browser cannot play
+    sound, the site carries on silently, exactly as before. To switch it all off, remove its line.
 - **Page change fade** (`pagefade.js`) - clicking a link to another page of the site fades a plain rectangle, in the
   color of the page being opened, over the whole screen and away again: the old page eases into the color (0.14
   seconds), the page changes underneath, and the color eases away to show the new page (0.22 seconds), each with a
@@ -170,4 +225,10 @@ The typing titles are another separate, optional line:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/typewriter.js" defer></script>
+```
+
+The ticking sound of the menu clock is another separate, optional line:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/clocktick.js" defer></script>
 ```
