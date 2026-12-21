@@ -6,8 +6,9 @@
    The title keeps its Cargo text style, CM_Title_Basic_Alt (Inter Bold, 8rem), and the box is measured from it,
    so it grows and shrinks with the window as the title does.
    On a computer, the row under the pointer lights up: it fills with the lines' tan and its words turn olive, fading
-   in and out. A project's row can also show the project's thumbnail at the right of the box while it is lit: the
-   pictures come from thumbnails.js, a script of its own; this file only places them (at the end).
+   in and out. A project's row can also show the project's thumbnail while it is lit, to the right of the cursor and
+   moving along with it: the pictures, and their moves, come from thumbnails.js, a script of its own; this file only
+   sets how they look (at the end).
 
    In the page's Code View a catalog is this, one line per project:
      <div class="fx-catalog">
@@ -22,7 +23,7 @@
 /* The settings can also be changed in Cargo, in its CSS editor (Cargo puts its CSS after this file, so it wins):
      .fx-catalog { --fx-catalog-line: 3px; }
      .fx-catalog { --fx-catalog-hover-text: #a0522d; --fx-catalog-fade: 0.5s; }
-     .fx-catalog { --fx-catalog-thumb: 600px; }          (or none: no thumbnails)
+     .fx-catalog { --fx-catalog-thumb: 520px; }          (or none: no thumbnails)
      .mobile .fx-catalog { --fx-catalog-label: 0.6; }    (phones, whose label and indent are set apart, below) */
 .fx-catalog {
   /* ---- what can be set here (sizes in title sizes: 1 = the title's font size) --------------------------------- */
@@ -37,8 +38,10 @@
   --fx-catalog-hover-text: #5e6b4e;    /* a lit row: its words (title, label, links) */
   --fx-catalog-fade: 0.3s;      /* how long a row takes to light up, and to go back (as the hamburger's color fade);
                                    a thumbnail fades in and out with it */
-  --fx-catalog-thumb: 888px;    /* a project's thumbnail (thumbnails.js): the picture's size - its own - inside its
-                                   border, smaller only when the window, or the box, is smaller; none: no thumbnails */
+  --fx-catalog-thumb: min(444px, 33.1rem);   /* a project's thumbnail (thumbnails.js): the picture's width and height,
+                                   inside its border - 444px, half the pictures' own 888px, and in a window less than
+                                   about 930px high smaller, in step with the titles; none: no thumbnails */
+  --fx-catalog-thumb-gap: 32px; /* from the cursor to the thumbnail on its right */
   /* ------------------------------------------------------------------------------------------------------------- */
   display: block;
   margin: 0.5rem 0;             /* where a Cargo line (hr) would sit: the box's top line takes the place of one */
@@ -46,10 +49,12 @@
 }
 
 /* Phones (Cargo's mobile view): the titles are small there (2rem), so the label is a larger share of them, to stay
-   readable, and the title keeps as much room from the left-hand line as the label has from the right-hand one */
+   readable, and the title keeps as much room from the left-hand line as the label has from the right-hand one. (No
+   thumbnails on phones; their size here is for a computer's window made as narrow as a phone's.) */
 .mobile .fx-catalog {
   --fx-catalog-label: 0.5;
   --fx-catalog-indent: 0.4;
+  --fx-catalog-thumb: 13rem;
 }
 
 /* Line breaks Cargo's editor may leave between the rows would open gaps in the box */
@@ -139,70 +144,57 @@
   }
 }
 
-/* A project's thumbnail (thumbnails.js puts the pictures in a layer of its own, laid over the box; without it, nothing
-   here shows): while the pointer is on the project's row, the thumbnail shows at the right of the box, on the
-   right-hand line, in the middle of the window. It stays there as the page scrolls and as the pointer moves from row
-   to row, but never goes past the box's lines: near the top or the bottom of the box it stops at them. The picture is
-   its own size (888px), smaller only when the window, or the box, is smaller. Round it runs a border, a line like the
-   box's (as thick, as tan): where the thumbnail meets a line of the box - the right-hand one always, the top or the
-   bottom one where it stops - its border lies on that line, as neighboring rows share one line. It fades in and out
-   with the row's light, its border with it, and from one project's thumbnail to the next it crossfades (thumbnails.js:
-   the new one fades in over the old one, which stays whole under it until it is in, so the border stays as it is). It
-   lies over the rows; the pointer still reaches the rows under it. */
-.fx-catalog {
-  position: relative;           /* (the layer is placed in the box) */
-}
-.fx-catalog > .fx-catalog-thumbs {
-  position: absolute;
-  top: 0;                       /* the whole box, its lines too: the thumbnail's border lies on them where they meet */
-  right: 0;
-  bottom: 0;
+/* A project's thumbnail (thumbnails.js puts the pictures in a layer of its own, over the page, and moves it; without
+   it, nothing here shows): while the pointer is on the project's row, the thumbnail shows to the right of the cursor,
+   level with it, and goes along with it. It is always whole in the window, and never goes past the box's lines: at the
+   right it stops at the right-hand one, its border on it. The picture always keeps its own proportions. Round it runs
+   a border, a line like the box's (as thick, as tan). It fades in and out with the row's light, its border with it, and
+   from one project's thumbnail to the next it crossfades (thumbnails.js: the new one fades in over the old one, which
+   stays whole under it until it is in, so the border stays as it is). It lies over the rows; the pointer still reaches
+   the rows under it. The settings are the catalog's own (above): thumbnails.js hands them on to the layer. */
+.fx-catalog-thumbs {
+  position: fixed;              /* in the window, as the cursor is, so that it stays beside it when the page scrolls */
+  top: 0;
   left: 0;
-  z-index: 1;
+  z-index: 100;                 /* over the page, under the menu and the cursor */
+  column-gap: var(--fx-catalog-thumb-gap);   /* (no columns here: thumbnails.js reads the distance from it, in px) */
   pointer-events: none;
-  container-type: size;         /* (the thumbnail is never bigger than the box) */
 }
-.fx-catalog > .fx-catalog-thumbs > .fx-catalog-thumbs-frame {
-  /* the thumbnail with its border (the picture's size and a line on each side), all of it in the window and the box */
-  --fx-catalog-thumb-size: min(var(--fx-catalog-thumb) + 2 * var(--fx-catalog-line), 100vh);
-  position: sticky;             /* in the middle of the window, as far as the box allows */
-  top: calc(50vh - var(--fx-catalog-thumb-size) / 2);
-  width: var(--fx-catalog-thumb-size);
-  height: var(--fx-catalog-thumb-size);
-  margin: 0 0 0 auto;           /* its border on the right-hand line */
+.fx-catalog-thumbs-frame {
+  position: absolute;           /* (thumbnails.js moves it, and rounds its size to whole screen pixels) */
+  top: 0;
+  left: 0;
+  width: calc(var(--fx-catalog-thumb) + 2 * var(--fx-catalog-line));   /* the picture and its border */
+  height: calc(var(--fx-catalog-thumb) + 2 * var(--fx-catalog-line));
+  will-change: transform;
 }
-@supports (width: 1cqw) {
-  .fx-catalog > .fx-catalog-thumbs > .fx-catalog-thumbs-frame {
-    --fx-catalog-thumb-size: min(var(--fx-catalog-thumb) + 2 * var(--fx-catalog-line), 100vh, 100cqw, 100cqh);
-  }
-}
-.fx-catalog > .fx-catalog-thumbs img {
+.fx-catalog-thumbs img {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 0;
   display: block;
   box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
+  width: auto;                  /* as large as fits in the frame, in its own proportions (never larger than it is), */
+  height: auto;                 /* so a picture that is not square is never stretched to a square */
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto 0;               /* (and is level with the cursor too) */
   padding: 0;
   border: var(--fx-catalog-line) solid var(--fx-catalog-line-color);   /* each picture's own, to fade with it */
-  object-fit: contain;          /* (a picture that is not square keeps its shape, inside the border, on its right) */
-  object-position: right center;
+  object-fit: contain;
   opacity: 0;
   transition: opacity var(--fx-catalog-fade) ease;
 }
-.fx-catalog > .fx-catalog-thumbs img.fx-on,
-.fx-catalog > .fx-catalog-thumbs img.fx-held {
+.fx-catalog-thumbs img.fx-on,
+.fx-catalog-thumbs img.fx-held {
   opacity: 1;
 }
-.fx-catalog > .fx-catalog-thumbs img.fx-cut {
+.fx-catalog-thumbs img.fx-cut {
   transition: none;
 }
 @media print {
-  .fx-catalog > .fx-catalog-thumbs {
+  .fx-catalog-thumbs {
     display: none;
   }
 }
