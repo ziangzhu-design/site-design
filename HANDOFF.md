@@ -2,7 +2,7 @@
 
 For a fresh session picking up this repository. Read this first, then `README.md`, which describes every design on the
 site in full. Written 2026-12-21, at the end of the session that redesigned the project catalog on the works page and
-gave its projects thumbnails on hover.
+gave its projects thumbnails on hover, in a border like the box's lines.
 
 ## The goal
 
@@ -16,8 +16,9 @@ The last session redesigned the project catalog on the works page (/home) from t
 content for the page, which the user pastes into Cargo themselves; at the user's request, a small addition to `site.js`
 so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer); then, again
 in `site.js`, the ball inverting over the whole of a lit row; then the projects' thumbnails, shown while a project's row
-is lit (`thumbnails.js`, the pictures in `thumbs/`). The catalog, its hover and the ball are live (six lines on
-`5f25a5d`); the thumbnails were handed over on 2026-12-21 (seven lines on `6c893c9`), see "The exact next step".
+is lit (`thumbnails.js`, the pictures in `thumbs/`), then a border round them like the box's lines. The catalog, its
+hover and the ball are live (six lines on `5f25a5d`); the thumbnails, border included, were handed over on 2026-12-21
+(seven lines on `d77d983`), see "The exact next step".
 
 ## What's done
 
@@ -106,18 +107,34 @@ branch the earlier sessions' designs were applied on); no pull request.
   editor (in a frame); the Architect link and back; the typewriter and Cargo leaving the pictures alone; a missing
   picture (nothing shows) and a slow one (it shows once loaded); `data-fx-thumb`; `--fx-catalog-thumb` 600px and `none`
   and a 0.6s fade set from Cargo's CSS; nothing without `catalog.css` or with the one before; print; less motion; the
-  earlier hover and cursor tests unchanged; end to end with all eleven files from jsDelivr.
-- **Handed over** with the seven lines below on `6c893c9`: `catalog.css` changed, `thumbnails.js` and `thumbs/` are new,
-  the other files are as before; no page content to paste.
+  earlier hover and cursor tests unchanged; end to end with all eleven files from jsDelivr. (Handed over on `6c893c9`;
+  the user asked for the border below before pasting it.)
+- **A border round the thumbnails** (asked for next: "Add a border to the thumbnails in color D6C6B0, with a border
+  weight similar to that of the project catalog boxes."): each picture has a border of the box's own line,
+  `--fx-catalog-line` of `--fx-catalog-line-color` (2px of #D6C6B0), so it follows those settings, and it fades in and
+  out with its picture. Where it meets a line of the box - the right-hand one always, the top or the bottom one where
+  the thumbnail stops at it - it lies on that line, as two rows share one line, so no line is doubled; across a lit row
+  it is tan on tan, as the box's lines are. The picture stays 888 x 888 inside it (the frame is 892); only a window
+  less than 892px high (or a smaller box) makes it smaller: the whole thumbnail, border included, is then as high as
+  the window, so there the picture is up to 4px smaller than it was before the border. Only `catalog.css` changed (and
+  the README). Checked: the border 2px solid rgb(214, 198, 176) on all four sides at 1918 x 932, 1440 x 900, 1600 x 890,
+  1440 x 790, 1280 x 720, 2560 x 1300 and 1024 x 1366 (frame and picture 892/888, 890/886, 790/786, 720/716,
+  642.63/638.63 in a narrow box), every border pixel tan, its right-hand pixel the box's, the picture just inside it and
+  drawn pixel for pixel, the hidden thumbnail leaving the page exactly as without it, all through a scroll of the whole
+  page (0.000px off); the earlier thumbnail tests (the fades with the border fading too, 600px and 3px lines and a 0.6s
+  fade from Cargo's CSS, the shapes picture's edge beside the border); the layout identical at all 11 sizes; the hover,
+  edge and cursor tests; end to end with all eleven files from jsDelivr on `d77d983`.
+- **Handed over** with the seven lines below on `d77d983`: `catalog.css` changed, `thumbnails.js` and `thumbs/` are new
+  since the live `5f25a5d`, the other files are as before; no page content to paste.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/site.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/site.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/pagefade.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/typewriter.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/clocktick.js" defer></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/catalog.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/thumbnails.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/site.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/pagefade.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/typewriter.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/clocktick.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/catalog.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/thumbnails.js" defer></script>
 ```
 
 ### Ticking sound of the menu clock (2026-12-20)
@@ -215,14 +232,22 @@ Merged into the default branch
   inverted ball shows dark blue on the tan.
 
 ### Project thumbnails
-- **The place is pure CSS.** The layer is absolutely placed inside the box's lines (inset by `--fx-catalog-line`, so
+- **The place is pure CSS.** The layer is absolutely placed over the whole box, its lines included (since the border;
   `.fx-catalog` became `position: relative`, which changes nothing else), and the picture frame in it is
   `position: sticky` with `top: calc(50vh - S / 2)` and `margin-left: auto`: the browser itself keeps it in the middle
   of the window and stops it at the box's top and bottom, with no script and no lag on scroll. Every ancestor up to
   `<html>` has `overflow: visible`, so sticky follows the window (bodycopy's `contain: layout` does not stop it,
-  checked). `S` is `min(--fx-catalog-thumb, 100vh, 100cqw, 100cqh)`: the layer is a size container, so the frame is
-  never bigger than the box's inside (behind `@supports`, since a `var()` declaration cannot fall back to an earlier
-  one; without container units it is `min(888px, 100vh)`).
+  checked). `S` is `min(--fx-catalog-thumb + 2 * --fx-catalog-line, 100vh, 100cqw, 100cqh)`, the picture and its
+  border: the layer is a size container, so the frame is never bigger than the box (behind `@supports`, since a `var()`
+  declaration cannot fall back to an earlier one; without container units it is `min(892px, 100vh)`).
+- **The border is each picture's own** (`box-sizing: border-box`, so the picture is the frame less two lines), not the
+  frame's: it fades in and out with its picture, and in a crossfade the held picture keeps it whole under the new one,
+  so it never dips. It lies on the box's lines where they meet (the frame's right edge on the box's outer edge, the
+  border's pixels exactly the line's), as the rows share their lines: a border beside the line would have doubled it
+  (a 4px stripe, or two lines with a gap). The picture keeps its 888px inside the border ("true to its size"), so the
+  frame grew to 892. In a window less than 892px high the frame is the window's height, as before, and the picture
+  inside it up to 4px smaller than before the border, so that the whole border shows, none of it cut off by the
+  window's edges.
 - **A script for the pictures,** because the page content cannot hold them without a new paste, and `catalog.css` stays
   pure CSS. It finds the rows by their title's letters (no content change needed), and a row can name its own picture
   with `data-fx-thumb` (a name in `thumbs/`, an address, or `none`). It finds its own address through
@@ -292,13 +317,14 @@ Merged into the default branch
   (with "A row lights up" and "A project's thumbnail"), and both lines under "Loading it in Cargo".
 - `site.js`: `overCatalogLine()` and `lineWidth()`, then `overLitRow()` and `showsColor()`, added next to `overRule()`,
   and one call to each in `overText()`; nothing else in it changed.
-- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `6c893c9`.
+- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `d77d983`.
 - Not changed: `site.css`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
 - In Cargo (by the user, not in this repository): /home's content, and the sixth and seventh lines in the HTML panel.
 
 Commits: `45b612b` (`catalog.css` and the README), `80b7993` (the cursor over the catalog's lines: `site.js` and the
 README), `fc3a19b` (the hover: `catalog.css` and the README), `5f25a5d` (the ball over a lit row: `site.js` and the
-README), `6c893c9` (the thumbnails: `thumbnails.js`, `thumbs/`, `catalog.css` and the README).
+README), `6c893c9` (the thumbnails: `thumbnails.js`, `thumbs/`, `catalog.css` and the README), `d77d983` (the
+thumbnails' border: `catalog.css` and the README).
 
 ### Ticking sound
 - `clocktick.js`: new, the whole feature. Settings at the top: `BEATS` 8, `VOLUME` 0.04, `FADE_IN` 400, `FADE_OUT` 180,
@@ -315,7 +341,7 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
-- **The thumbnails in Cargo:** the user replaces the six lines with the seven on `6c893c9`; until then the catalog is
+- **The thumbnails in Cargo:** the user replaces the six lines with the seven on `d77d983`; until then the catalog is
   live without thumbnails.
 - **Sharper thumbnails on Retina screens,** only if the user asks: 1776 x 1776 versions of the pictures, shown at the
   same 888px (see Key decisions).
@@ -327,7 +353,7 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 ## The exact next step
 
 Check whether the thumbnails are live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
-`site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/` on all seven lines in `<customhtml>` (it is in the HTML, see
+`site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/` on all seven lines in `<customhtml>` (it is in the HTML, see
 Gotchas), `thumbnails.js` the last. If they changed anything else in Cargo, re-read the page before working on it.
 Then ask for the next design request.
 
@@ -408,6 +434,10 @@ Then ask for the next design request.
 - Playwright's `waitUntil: 'networkidle'` also waits for slow pictures: to test a picture that loads late, go to the page
   with `'domcontentloaded'`.
 - A picture's see-through edges: decode it on a canvas and look at the alpha of its first and last rows and columns.
+- The thumbnail's pixels: the hamburger (fixed, in `nav.fx-nav`) is drawn over its top-right corner near the top of
+  the window, so leave the nav's rects out when comparing; and to tell its border from the tan letters under it,
+  compare with the same page with the layer hidden (`display: none`), not by counting tan pixels. To take away a style
+  a test added, keep the handle `addStyleTag` returns: the last `<style>` in the document is Cargo's.
 
 ### Git
 - The default branch is `claude/sharp-franklin-efcb9c`, not `main` (`main` exists, at `6f4d3e8`, behind it; it is not
