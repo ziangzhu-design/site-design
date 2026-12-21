@@ -10,6 +10,8 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
 - `clocktick.js` - the ticking sound of the clock in the menu and its ON / OFF switch (a separate, optional script:
   see below)
 - `catalog.css` - the look of the project catalog on the works page (a separate stylesheet: see below)
+- `thumbnails.js` - the projects' thumbnails in the catalog, shown while a project's row is lit (a separate, optional
+  script: see below), and `thumbs/` - the thumbnails themselves
 
 ## What's in it
 - **Navigation bar** - fixed to the top with a hamburger on the right. The hamburger changes
@@ -221,6 +223,29 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     next fades in. The words fade in step with the fill, and the lines stay tan throughout. Only on a computer (a
     pointer that hovers, as for the custom cursor): on a phone or tablet a tap leaves no row lit. A fade of color is not
     motion, so it stays for visitors who ask for less motion, as the clock's switch keeps its color fade.
+  - **A project's thumbnail** (`thumbnails.js`, placed by `catalog.css`): while a project's row is lit, the project's
+    thumbnail shows at the right of the box, against the right-hand line, in the middle of the window. It fades in and
+    out with the row's light (0.3 seconds, in step with it), and going from one project to the next the new thumbnail
+    fades in over the old one, which stays whole under it until it is in, so the page never shows through between
+    them. It stays put as the page scrolls and as the pointer moves from row to row, but never goes past the box's
+    lines: near the top or the bottom of the box it stops at them. It is as big as the pictures are, 888 x 888, smaller
+    only when the window is less than 888px high (or the box smaller than that); it lies over whatever is under it,
+    the ends of long titles included, and the pointer still reaches the rows under it. Golden Record Experience shows
+    `thumbs/golden-record.webp`, Architect `thumbs/architect.webp`, Emotional Response Filter
+    `thumbs/emotional-response-filter.webp` and Home+Sentimental= `thumbs/home-sentimental.webp`; the other rows show
+    none. Only on a computer, as the row's light: phones and tablets never even download the pictures. The pictures are
+    the user's WebP files as given; the one of Emotional Response Filter came with a see-through left edge (1px) and a
+    slightly see-through bottom row, and only that see-through part was taken out (the picture itself is unchanged,
+    not compressed again), so that nothing shows through at its edge.
+    - **Which picture:** `THUMBS` at the top of `thumbnails.js`, by each project's title as it reads in the catalog
+      (capitals, spaces and punctuation do not matter, the label is not part of it): a name of a picture in `thumbs/`,
+      or a full address (https://...) of any picture. If a title is changed in Cargo, change it there as well, or name
+      the picture on the row itself in Code View: `<span class="cmtitlebasicalt-" data-fx-thumb="architect.webp">`
+      (`data-fx-thumb="none"`: no thumbnail on that row).
+    - **It stands on its own:** its own script with its own line in the HTML panel, after `catalog.css`, which it needs
+      (without `catalog.css`, or with `--fx-catalog-thumb: none`, it shows nothing). It changes nothing in Cargo's page
+      but its own layer of pictures inside the box, does nothing in Cargo's editor, and if anything in it goes wrong
+      the catalog simply shows as usual. To switch it off, remove its line.
   - **Editing it in Cargo:** the catalog is ordinary text in the page: open /home in Cargo and switch to Code View. It
     is one `<div class="fx-catalog">` with one line per project, each label inside its title's span:
 
@@ -244,21 +269,24 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     the catalog are never underlined), and if Cargo's own border setting is used on a title.
   - **What can be set:** at the top of `catalog.css`: `--fx-catalog-line` (2px), `--fx-catalog-line-color` (#D6C6B0),
     `--fx-catalog-space` (0.4), `--fx-catalog-indent` (0.226), `--fx-catalog-label` (0.2355; on phones 0.5, with an
-    indent of 0.4), and for a lit row `--fx-catalog-hover-fill` (#D6C6B0), `--fx-catalog-hover-text` (#5E6B4E) and
-    `--fx-catalog-fade` (0.3s). They can also be set in Cargo's CSS editor, whose CSS comes after this file and so wins:
+    indent of 0.4), for a lit row `--fx-catalog-hover-fill` (#D6C6B0), `--fx-catalog-hover-text` (#5E6B4E) and
+    `--fx-catalog-fade` (0.3s, the thumbnails' fade too), and the thumbnails' size `--fx-catalog-thumb` (888px; `none`
+    for no thumbnails). They can also be set in Cargo's CSS editor, whose CSS comes after this file and so wins:
     `.fx-catalog { --fx-catalog-line: 3px; }`, `.fx-catalog { --fx-catalog-hover-text: #a0522d; --fx-catalog-fade:
-    0.5s; }`, and for phones `.mobile .fx-catalog { --fx-catalog-label: 0.6; }`. The lines' color is a setting of its
-    own (it used to be the titles' color), so that the lines stay tan while a lit row's words turn olive; changing the
-    titles' color in Cargo's text style no longer changes the lines - change `--fx-catalog-line-color` with it.
+    0.5s; }`, `.fx-catalog { --fx-catalog-thumb: 600px; }`, and for phones `.mobile .fx-catalog { --fx-catalog-label:
+    0.6; }`. The lines' color is a setting of its own (it used to be the titles' color), so that the lines stay tan
+    while a lit row's words turn olive; changing the titles' color in Cargo's text style no longer changes the lines -
+    change `--fx-catalog-line-color` with it.
   - **The cursor** inverts over the titles and labels as over any text, grows over a linked title, and inverts over the
     box's lines as over the page's other lines: within a few pixels of a line, along it (`site.js`, `overCatalogLine`;
     the lines are the borders of the rows, not `<hr>` rules). Only where the catalog is what the pointer is on, so a
     line under the open menu does not count. Over a lit row the ball inverts anywhere on it, so it never sits white on
     the tan (`site.js`, `overLitRow`): from the moment the pointer is on the row, as its fill starts to fade in, until
     the moment it leaves. Only when the fill is drawn: with `catalog.css` there and `--fx-catalog-hover-fill` a color
-    that shows (not `transparent`).
+    that shows (not `transparent`). A thumbnail changes none of this: the pointer goes through it to the row under it,
+    so over the thumbnail the ball is inverted too.
   - **It stands on its own:** pure CSS, with its own line in the HTML panel; it changes nothing in Cargo's page and no
-    other file. Without it the rows show as plain Cargo text, each label under its title.
+    other file. Without it the rows show as plain Cargo text, each label under its title (and no thumbnails show).
 - **Custom cursor** - white breathing ball (mouse devices only) that grows over clickable
   things and inverts over text, images, Cargo's own clock, the clock in the menu, the hamburger,
   horizontal rules, and the lines and the lit row of the project catalog on the works page. Over
@@ -303,4 +331,11 @@ The project catalog on the works page has its own stylesheet, on a line of its o
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/catalog.css">
+```
+
+The projects' thumbnails in the catalog are another separate, optional line, after the catalog's stylesheet (they need
+it). The pictures are fetched from the same commit, in its `thumbs/` folder:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/thumbnails.js" defer></script>
 ```
