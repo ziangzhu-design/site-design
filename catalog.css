@@ -26,9 +26,9 @@
      .mobile .fx-catalog { --fx-catalog-label: 0.6; }    (phones, whose label and indent are set apart, below) */
 .fx-catalog {
   /* ---- what can be set here (sizes in title sizes: 1 = the title's font size) --------------------------------- */
-  --fx-catalog-line: 2px;       /* the box's lines, as thick as the page's other lines */
+  --fx-catalog-line: 2px;       /* the box's lines, as thick as the page's other lines (and the thumbnails' border) */
   --fx-catalog-line-color: #d6c6b0;    /* the lines' color: the titles' tan (its own setting, so the lines stay tan
-                                          while the words of a lit row turn olive) */
+                                          while the words of a lit row turn olive); the thumbnails' border too */
   --fx-catalog-space: 0.4;      /* from a line to the title's capitals, above and below, and from the label to the
                                    right-hand line */
   --fx-catalog-indent: 0.226;   /* from the left-hand line to the title */
@@ -37,8 +37,8 @@
   --fx-catalog-hover-text: #5e6b4e;    /* a lit row: its words (title, label, links) */
   --fx-catalog-fade: 0.3s;      /* how long a row takes to light up, and to go back (as the hamburger's color fade);
                                    a thumbnail fades in and out with it */
-  --fx-catalog-thumb: 888px;    /* a project's thumbnail (thumbnails.js): its size - the pictures' own - smaller only
-                                   when the window, or the box, is smaller; none: no thumbnails */
+  --fx-catalog-thumb: 888px;    /* a project's thumbnail (thumbnails.js): the picture's size - its own - inside its
+                                   border, smaller only when the window, or the box, is smaller; none: no thumbnails */
   /* ------------------------------------------------------------------------------------------------------------- */
   display: block;
   margin: 0.5rem 0;             /* where a Cargo line (hr) would sit: the box's top line takes the place of one */
@@ -140,36 +140,40 @@
 }
 
 /* A project's thumbnail (thumbnails.js puts the pictures in a layer of its own, laid over the box; without it, nothing
-   here shows): while the pointer is on the project's row, the thumbnail shows at the right of the box, against the
+   here shows): while the pointer is on the project's row, the thumbnail shows at the right of the box, on the
    right-hand line, in the middle of the window. It stays there as the page scrolls and as the pointer moves from row
-   to row, but never goes past the box's lines: near the top or the bottom of the box it stops at them. It is as big as
-   the picture (888px), smaller only when the window, or the box, is smaller. It fades in and out with the row's light,
-   and from one project's thumbnail to the next it crossfades (thumbnails.js: the new one fades in over the old one,
-   which stays whole under it until it is in). It lies over the rows; the pointer still reaches the rows under it. */
+   to row, but never goes past the box's lines: near the top or the bottom of the box it stops at them. The picture is
+   its own size (888px), smaller only when the window, or the box, is smaller. Round it runs a border, a line like the
+   box's (as thick, as tan): where the thumbnail meets a line of the box - the right-hand one always, the top or the
+   bottom one where it stops - its border lies on that line, as neighboring rows share one line. It fades in and out
+   with the row's light, its border with it, and from one project's thumbnail to the next it crossfades (thumbnails.js:
+   the new one fades in over the old one, which stays whole under it until it is in, so the border stays as it is). It
+   lies over the rows; the pointer still reaches the rows under it. */
 .fx-catalog {
   position: relative;           /* (the layer is placed in the box) */
 }
 .fx-catalog > .fx-catalog-thumbs {
   position: absolute;
-  top: var(--fx-catalog-line);  /* inside the box's lines */
-  right: var(--fx-catalog-line);
-  bottom: var(--fx-catalog-line);
-  left: var(--fx-catalog-line);
+  top: 0;                       /* the whole box, its lines too: the thumbnail's border lies on them where they meet */
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1;
   pointer-events: none;
-  container-type: size;         /* (the thumbnail is never bigger than the inside of the box) */
+  container-type: size;         /* (the thumbnail is never bigger than the box) */
 }
 .fx-catalog > .fx-catalog-thumbs > .fx-catalog-thumbs-frame {
-  --fx-catalog-thumb-size: min(var(--fx-catalog-thumb), 100vh);
+  /* the thumbnail with its border (the picture's size and a line on each side), all of it in the window and the box */
+  --fx-catalog-thumb-size: min(var(--fx-catalog-thumb) + 2 * var(--fx-catalog-line), 100vh);
   position: sticky;             /* in the middle of the window, as far as the box allows */
   top: calc(50vh - var(--fx-catalog-thumb-size) / 2);
   width: var(--fx-catalog-thumb-size);
   height: var(--fx-catalog-thumb-size);
-  margin: 0 0 0 auto;           /* against the right-hand line */
+  margin: 0 0 0 auto;           /* its border on the right-hand line */
 }
 @supports (width: 1cqw) {
   .fx-catalog > .fx-catalog-thumbs > .fx-catalog-thumbs-frame {
-    --fx-catalog-thumb-size: min(var(--fx-catalog-thumb), 100vh, 100cqw, 100cqh);
+    --fx-catalog-thumb-size: min(var(--fx-catalog-thumb) + 2 * var(--fx-catalog-line), 100vh, 100cqw, 100cqh);
   }
 }
 .fx-catalog > .fx-catalog-thumbs img {
@@ -177,14 +181,15 @@
   top: 0;
   left: 0;
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   max-width: none;
   max-height: none;
   margin: 0;
   padding: 0;
-  border: 0;
-  object-fit: contain;          /* (a picture that is not square keeps its shape, against the right-hand line) */
+  border: var(--fx-catalog-line) solid var(--fx-catalog-line-color);   /* each picture's own, to fade with it */
+  object-fit: contain;          /* (a picture that is not square keeps its shape, inside the border, on its right) */
   object-position: right center;
   opacity: 0;
   transition: opacity var(--fx-catalog-fade) ease;

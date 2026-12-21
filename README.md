@@ -224,19 +224,23 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     pointer that hovers, as for the custom cursor): on a phone or tablet a tap leaves no row lit. A fade of color is not
     motion, so it stays for visitors who ask for less motion, as the clock's switch keeps its color fade.
   - **A project's thumbnail** (`thumbnails.js`, placed by `catalog.css`): while a project's row is lit, the project's
-    thumbnail shows at the right of the box, against the right-hand line, in the middle of the window. It fades in and
+    thumbnail shows at the right of the box, on the right-hand line, in the middle of the window. It fades in and
     out with the row's light (0.3 seconds, in step with it), and going from one project to the next the new thumbnail
     fades in over the old one, which stays whole under it until it is in, so the page never shows through between
     them. It stays put as the page scrolls and as the pointer moves from row to row, but never goes past the box's
-    lines: near the top or the bottom of the box it stops at them. It is as big as the pictures are, 888 x 888, smaller
-    only when the window is less than 888px high (or the box smaller than that); it lies over whatever is under it,
-    the ends of long titles included, and the pointer still reaches the rows under it. Golden Record Experience shows
-    `thumbs/golden-record.webp`, Architect `thumbs/architect.webp`, Emotional Response Filter
+    lines: near the top or the bottom of the box it stops at them. The picture is as big as the pictures are, 888 x
+    888, in a border like the box's lines: the same 2px of tan (`--fx-catalog-line` and `--fx-catalog-line-color` set
+    both), fading in and out with its picture. Where the border meets a line of the box - the right-hand one always,
+    the top or the bottom one where the thumbnail stops at it - it lies on that line, as two rows share one line, so no
+    line is ever doubled; across a lit row it is tan on tan, as the box's lines are. The picture is smaller only when
+    the window is less than 892px high (its 888 and the border's two lines; or the box smaller than that); it lies over
+    whatever is under it, the ends of long titles included, and the pointer still reaches the rows under it. Golden
+    Record Experience shows `thumbs/golden-record.webp`, Architect `thumbs/architect.webp`, Emotional Response Filter
     `thumbs/emotional-response-filter.webp` and Home+Sentimental= `thumbs/home-sentimental.webp`; the other rows show
     none. Only on a computer, as the row's light: phones and tablets never even download the pictures. The pictures are
     the user's WebP files as given; the one of Emotional Response Filter came with a see-through left edge (1px) and a
-    slightly see-through bottom row, and only that see-through part was taken out (the picture itself is unchanged,
-    not compressed again), so that nothing shows through at its edge.
+    slightly see-through bottom row, and only that see-through part was taken out (the picture itself is unchanged, not
+    compressed again), so that nothing shows through at its edge.
     - **Which picture:** `THUMBS` at the top of `thumbnails.js`, by each project's title as it reads in the catalog
       (capitals, spaces and punctuation do not matter, the label is not part of it): a name of a picture in `thumbs/`,
       or a full address (https://...) of any picture. If a title is changed in Cargo, change it there as well, or name
@@ -267,10 +271,11 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     line in Code View. The rows also hold together if Cargo leaves line breaks between them or after a label, if a
     label is empty or left out, if a link is put round a whole row or round a title and its label together (links in
     the catalog are never underlined), and if Cargo's own border setting is used on a title.
-  - **What can be set:** at the top of `catalog.css`: `--fx-catalog-line` (2px), `--fx-catalog-line-color` (#D6C6B0),
-    `--fx-catalog-space` (0.4), `--fx-catalog-indent` (0.226), `--fx-catalog-label` (0.2355; on phones 0.5, with an
-    indent of 0.4), for a lit row `--fx-catalog-hover-fill` (#D6C6B0), `--fx-catalog-hover-text` (#5E6B4E) and
-    `--fx-catalog-fade` (0.3s, the thumbnails' fade too), and the thumbnails' size `--fx-catalog-thumb` (888px; `none`
+  - **What can be set:** at the top of `catalog.css`: `--fx-catalog-line` (2px) and `--fx-catalog-line-color`
+    (#D6C6B0), for the box's lines and the thumbnails' border alike, `--fx-catalog-space` (0.4), `--fx-catalog-indent`
+    (0.226), `--fx-catalog-label` (0.2355; on phones 0.5, with an indent of 0.4), for a lit row
+    `--fx-catalog-hover-fill` (#D6C6B0), `--fx-catalog-hover-text` (#5E6B4E) and `--fx-catalog-fade` (0.3s, the
+    thumbnails' fade too), and the thumbnails' size `--fx-catalog-thumb` (888px, the picture inside its border; `none`
     for no thumbnails). They can also be set in Cargo's CSS editor, whose CSS comes after this file and so wins:
     `.fx-catalog { --fx-catalog-line: 3px; }`, `.fx-catalog { --fx-catalog-hover-text: #a0522d; --fx-catalog-fade:
     0.5s; }`, `.fx-catalog { --fx-catalog-thumb: 600px; }`, and for phones `.mobile .fx-catalog { --fx-catalog-label:
@@ -284,7 +289,7 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     the tan (`site.js`, `overLitRow`): from the moment the pointer is on the row, as its fill starts to fade in, until
     the moment it leaves. Only when the fill is drawn: with `catalog.css` there and `--fx-catalog-hover-fill` a color
     that shows (not `transparent`). A thumbnail changes none of this: the pointer goes through it to the row under it,
-    so over the thumbnail the ball is inverted too.
+    so over the thumbnail and its border the ball is inverted too.
   - **It stands on its own:** pure CSS, with its own line in the HTML panel; it changes nothing in Cargo's page and no
     other file. Without it the rows show as plain Cargo text, each label under its title (and no thumbnails show).
 - **Custom cursor** - white breathing ball (mouse devices only) that grows over clickable
