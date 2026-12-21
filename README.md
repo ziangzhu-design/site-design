@@ -9,6 +9,7 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
 - `typewriter.js` - the typing title sentences on the home page (a separate, optional script: see below)
 - `clocktick.js` - the ticking sound of the clock in the menu and its ON / OFF switch (a separate, optional script:
   see below)
+- `catalog.css` - the look of the project catalog on the works page (a separate stylesheet: see below)
 
 ## What's in it
 - **Navigation bar** - fixed to the top with a hamburger on the right. The hamburger changes
@@ -194,6 +195,56 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
   - **It stands on its own:** it is its own script with its own line in the HTML panel; it does not touch
     `site.js`, `pagefade.js`, the hamburger or the menu, and if anything in it goes wrong the text simply shows as
     usual. To switch it off, remove its line.
+- **Project catalog on the works page** (`catalog.css`) - on /home the projects are listed in one box, from the
+  user's design: a row for each project, its title on the left and its label (Branding, Typeface, ...) small at the
+  bottom right, on the baseline of the title's last line. Lines in the titles' tan (#D6C6B0), 2px like the page's other
+  lines, run round the box and between the rows.
+  - **Sizes:** the title keeps its Cargo text style and size, CM_Title_Basic_Alt (Inter Bold, 8rem; 2rem on phones),
+    and everything else is measured from it, in the design's proportions: 0.4 of the title's size from a line to the
+    capitals above and below them (so the capitals sit in the middle of their row), 0.226 from the left-hand line to
+    the title, 0.4 from the label to the right-hand line, and the label 0.2355 of the title's size (Cargo's text style
+    CM_Text_Basic_Alt, Inter Regular, its letters as close together as the title's: -0.054em). On phones (Cargo's
+    mobile view) the label is half the title's size and the title starts 0.4 from the line, to stay readable. The box
+    is as wide as the page's text at every window size. Its top line sits exactly where the line above the old catalog
+    was, and the footer is as far below its bottom line as it was below the old one, so the spacing of the page round
+    it is kept.
+  - **Long titles** wrap where the window is too narrow for them beside their label, and the label stays on the last
+    line. Cargo's text size follows the window's height (on a computer 1rem is 1.44% of it), so it is the window's shape
+    that decides: every title is on one line in a window about 7:4 or wider (1918 x 932, 1366 x 768); in a squarer one
+    (1440 x 900, 1694 x 1060) "Emotional Response Filter" and "Golden Record Experience" take two lines, and at about
+    4:3 (an iPad held sideways) "Howitzer Patriot MFG" and "Home+Sentimental=" too. A word too long for its row
+    breaks rather than running out of the box; "Home+Sentimental=" breaks after the "+" (a `<wbr />` in it marks the
+    place).
+  - **Editing it in Cargo:** the catalog is ordinary text in the page: open /home in Cargo and switch to Code View. It
+    is one `<div class="fx-catalog">` with one line per project, each label inside its title's span:
+
+    ```html
+    <div class="fx-catalog">
+    <span class="cmtitlebasicalt-">Howitzer Patriot MFG<span class="cmtextbasicalt">Branding</span></span>
+    <span class="cmtitlebasicalt-">Project Huabian<span class="cmtextbasicalt">Branding</span></span>
+    <span class="cmtitlebasicalt-">Emotional Response Filter<span class="cmtextbasicalt">Conceptual | UIUX</span></span>
+    <span class="cmtitlebasicalt-"><a href="architect_new" rel="history">Architect</a><span class="cmtextbasicalt">Typeface</span></span>
+    <span class="cmtitlebasicalt-">Golden Record Experience<span class="cmtextbasicalt">Editorial | UIUX</span></span>
+    <span class="cmtitlebasicalt-">Home+<wbr />Sentimental=<span class="cmtextbasicalt">Editorial</span></span>
+    <span class="cmtitlebasicalt-">NutraGo<span class="cmtextbasicalt">Branding</span></span>
+    <span class="cmtitlebasicalt-">MetGo<span class="cmtextbasicalt">UIUX</span></span>
+    </div><br />
+    ```
+
+    Change the words in Cargo's editor as usual. To link a title, select its words (only the title) and Cmd+K > Link
+    to Page, as Architect is linked to /architect_new. To add, remove or reorder projects, copy, delete or move a whole
+    line in Code View. The rows also hold together if Cargo leaves line breaks between them or after a label, if a
+    label is empty or left out, if a link is put round a whole row or round a title and its label together (links in
+    the catalog are never underlined), and if Cargo's own border setting is used on a title.
+  - **What can be set:** at the top of `catalog.css`: `--fx-catalog-line` (2px), `--fx-catalog-space` (0.4),
+    `--fx-catalog-indent` (0.226) and `--fx-catalog-label` (0.2355; on phones 0.5, with an indent of 0.4). They can
+    also be set in Cargo's CSS editor, whose CSS comes after this file and so wins: `.fx-catalog { --fx-catalog-line:
+    3px; }`, and for phones `.mobile .fx-catalog { --fx-catalog-label: 0.6; }`.
+  - **The cursor** inverts over the titles and labels as over any text, and grows over a linked title. The box's lines
+    are drawn by the stylesheet, not `<hr>` rules, so the ball does not invert over them (that would take a change in
+    `site.js`).
+  - **It stands on its own:** pure CSS, with its own line in the HTML panel; it changes nothing in Cargo's page and no
+    other file. Without it the rows show as plain Cargo text, each label under its title.
 - **Custom cursor** - white breathing ball (mouse devices only) that grows over clickable
   things and inverts over text, images, Cargo's own clock, the clock in the menu, the hamburger and
   horizontal rules. Over
@@ -231,4 +282,11 @@ The ticking sound of the menu clock is another separate, optional line:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/clocktick.js" defer></script>
+```
+
+The project catalog on the works page has its own stylesheet, on a line of its own; the catalog in the page needs it
+(without it the rows show as plain text):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@COMMIT/catalog.css">
 ```

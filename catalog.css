@@ -1,0 +1,102 @@
+/* Catalog - loaded into Cargo through jsDelivr, as its OWN stylesheet (see README.md).
+   The project catalog on the works page (/home), drawn as one box of rows: each project a row, its title on the
+   left, its label (Branding, Typeface, ...) at the bottom right, on the same line as the title's last line. Lines
+   run round the box and between the rows, in the titles' color. The rows are Cargo's own text, written in the page's
+   Code View, so everything in them can be changed in Cargo: the words, the links, the order, more rows or fewer.
+   The title keeps its Cargo text style, CM_Title_Basic_Alt (Inter Bold, 8rem), and the box is measured from it,
+   so it grows and shrinks with the window as the title does.
+
+   In the page's Code View a catalog is this, one line per project:
+     <div class="fx-catalog">
+     <span class="cmtitlebasicalt-">Howitzer Patriot MFG<span class="cmtextbasicalt">Branding</span></span>
+     <span class="cmtitlebasicalt-"><a href="architect_new" rel="history">Architect</a><span class="cmtextbasicalt">Typeface</span></span>
+     </div>
+   The label (Cargo's text style CM_Text_Basic_Alt, Inter Regular) sits inside the title's span, after the title.
+
+   Pure CSS: no script, so nothing in Cargo's page is ever changed by it. Without this file the rows show as plain
+   Cargo text, each label under its title. */
+
+/* The settings can also be changed in Cargo, in its CSS editor (Cargo puts its CSS after this file, so it wins):
+     .fx-catalog { --fx-catalog-line: 3px; }
+     .mobile .fx-catalog { --fx-catalog-label: 0.6; }    (phones, whose label and indent are set apart, below) */
+.fx-catalog {
+  /* ---- what can be set here (sizes in title sizes: 1 = the title's font size) --------------------------------- */
+  --fx-catalog-line: 2px;       /* the box's lines, as thick as the page's other lines */
+  --fx-catalog-space: 0.4;      /* from a line to the title's capitals, above and below, and from the label to the
+                                   right-hand line */
+  --fx-catalog-indent: 0.226;   /* from the left-hand line to the title */
+  --fx-catalog-label: 0.2355;   /* the label's size */
+  /* ------------------------------------------------------------------------------------------------------------- */
+  display: block;
+  margin: 0.5rem 0;             /* where a Cargo line (hr) would sit: the box's top line takes the place of one */
+  padding: var(--fx-catalog-line) 0 0;   /* each row moves up onto the line above it (see below): the first, onto this */
+}
+
+/* Phones (Cargo's mobile view): the titles are small there (2rem), so the label is a larger share of them, to stay
+   readable, and the title keeps as much room from the left-hand line as the label has from the right-hand one */
+.mobile .fx-catalog {
+  --fx-catalog-label: 0.5;
+  --fx-catalog-indent: 0.4;
+}
+
+/* Line breaks Cargo's editor may leave between the rows would open gaps in the box */
+.fx-catalog > br {
+  display: none;
+}
+
+/* A row: the title's own span (or that span inside a link round the whole row), laid out as a table of two cells -
+   the title (all of its words and links, kept together by the browser in one cell) and the label. Its lines are
+   drawn round it, and each row moves up onto the line of the row above, so neighboring rows share one line.
+   Line-height 1.2 is Cargo's for this text style; the space above and below is set from it, so that the capitals sit
+   in the middle of the row (Inter: the capitals start 0.2367 of the size below the top of a 1.2 line, and the
+   baseline is 0.236 above its bottom). */
+.fx-catalog > .cmtitlebasicalt-,
+.fx-catalog > a > .cmtitlebasicalt- {
+  display: table !important;    /* Cargo's own border setting for text writes display: inline-block onto the span */
+  box-sizing: border-box;
+  width: 100%;
+  margin: calc(-1 * var(--fx-catalog-line)) 0 0;
+  border: var(--fx-catalog-line) solid currentColor;
+  border-spacing: 0;
+  padding: calc((var(--fx-catalog-space) - 0.2367) * 1em) calc(var(--fx-catalog-space) * 1em)
+    calc((var(--fx-catalog-space) - 0.236) * 1em) calc(var(--fx-catalog-indent) * 1em);
+  line-height: 1.2;
+  overflow-wrap: anywhere;      /* a word longer than the box breaks rather than running out of it */
+}
+
+/* Anything Cargo's editor wraps round a label together with title words - a link, italics - gives up its own box
+   (the link still works, the letters stay italic), so that the label is still the row's right-hand cell */
+.fx-catalog .cmtitlebasicalt- :not(.cmtextbasicalt):has(.cmtextbasicalt) {
+  display: contents;
+}
+
+/* Links in the catalog look like the rest of its words, as the title links already do in Cargo (a link round a whole
+   row, or round a label, would otherwise be underlined) */
+.fx-catalog > a,
+.fx-catalog .cmtitlebasicalt- a {
+  text-decoration: none;
+}
+
+/* The label: the right-hand cell, as narrow as its words, at the bottom of the row - on the baseline of the title's
+   last line (a title too long for the row wraps; the label stays on its last line). Its size is a share of the
+   title's, and its letters are as close together as the title's (-0.054em). */
+.fx-catalog .cmtitlebasicalt- > .cmtextbasicalt,
+.fx-catalog .cmtitlebasicalt- :not(.cmtextbasicalt) > .cmtextbasicalt {
+  display: table-cell;
+  width: 1%;
+  vertical-align: bottom;
+  font-size: calc(var(--fx-catalog-label) * 1em);
+  line-height: 1.2;
+  letter-spacing: -0.054em;
+  text-align: right;
+  white-space: nowrap;
+  /* left: the least room between the title and the label; bottom: lifts the label's baseline onto the title's (a
+     title line reaches 0.236 of its size below its baseline, the label's line 0.236 of the label's) */
+  padding: 0 0 calc(0.236em * (1 / var(--fx-catalog-label) - 1)) calc(var(--fx-catalog-space) * 1em / var(--fx-catalog-label));
+}
+
+/* An empty label, and a line break Cargo's editor may leave after a label, would each add a cell to the row */
+.fx-catalog .cmtitlebasicalt- .cmtextbasicalt:empty,
+.fx-catalog .cmtitlebasicalt- .cmtextbasicalt ~ br {
+  display: none;
+}
