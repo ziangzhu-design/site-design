@@ -17,9 +17,8 @@ content for the page, which the user pastes into Cargo themselves; at the user's
 so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer); then, again
 in `site.js`, the ball inverting over the whole of a lit row; then the projects' thumbnails, shown while a project's row
 is lit (`thumbnails.js`, the pictures in `thumbs/`), then a border round them like the box's lines, then the thumbnails
-at half that size and following the cursor. The catalog, its hover, the ball and the first version of the thumbnails
-(888px, at the right of the box, no border) are live (seven lines on `6c893c9`); the border and the new size and place
-were handed over together on 2026-12-21 (seven lines on `a1be6f6`), see "The exact next step".
+at half that size and following the cursor. All of it is live (seven lines on `a1be6f6`, checked on the live site on
+2026-12-21).
 
 ## What's done
 
@@ -94,8 +93,7 @@ branch the earlier sessions' designs were applied on); no pull request.
   byte for byte. The Emotional Response Filter one came with a fully see-through first column and a 93% opaque bottom
   row (an export artifact: a 1px tan or olive stripe would have shown at its left edge): its ALPH chunk was dropped and
   the VP8X alpha flag cleared, the VP8 picture data byte for byte the same (decoded, every other pixel identical). All
-  four are sRGB with no EXIF or XMP. Live: the seven lines on `6c893c9` are in Cargo's panel (checked 2026-12-21, the
-  page's content unchanged).
+  four are sRGB with no EXIF or XMP. It was live on `6c893c9` until the smaller ones replaced it.
 - **A border round the thumbnails** (asked for next: "Add a border to the thumbnails in color D6C6B0, with a border
   weight similar to that of the project catalog boxes."): each picture has a border of the box's own line,
   `--fx-catalog-line` of `--fx-catalog-line-color` (2px of #D6C6B0), so it follows those settings, outside the picture,
@@ -128,7 +126,9 @@ branch the earlier sessions' designs were applied on); no pull request.
     `catalog.css`; the layout of the page identical at all 11 sizes; the hover, edge and cursor tests; end to end with
     all eleven files from jsDelivr.
 - **Handed over** with the seven lines below on `a1be6f6`, to replace the seven on `6c893c9`: only `catalog.css` and
-  `thumbnails.js` changed since then, the other files are as before; no page content to paste.
+  `thumbnails.js` changed since then, the other files are as before; no page content to paste. **Live** (checked on
+  2026-12-21: exactly these seven lines, in this order, in Cargo's panel, the page content unchanged; then the live
+  site itself, nothing swapped in, tested in Chromium, Firefox and WebKitGTK, with /, /architect_new and a phone).
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/site.css">
@@ -357,8 +357,6 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
-- **The new thumbnails in Cargo:** the user replaces the seven lines on `6c893c9` with the seven on `a1be6f6`; until
-  then the first version is live (888px, at the right of the box, no border).
 - **Safari and phones:** the thumbnails were tested in Chromium, Firefox and WebKitGTK (Safari's engine on Linux, not
   Safari itself); everything else in Chromium only, with phones emulated. Not yet checked in Safari or on a real iPhone
   (the ball's inverting, Safari's audio, the iPhone's silent switch, the ink alignment and the catalog's baselines under
@@ -369,10 +367,10 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## The exact next step
 
-Check whether the smaller, following thumbnails are live: fetch https://ziangzhu.site/home with a browser User-Agent
-and look for `site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/` on all seven lines in `<customhtml>` (it is in the
-HTML, see Gotchas), `thumbnails.js` the last. If they changed anything else in Cargo, re-read the page before working
-on it. Then ask for the next design request.
+Nothing is waiting: everything asked for is live. Ask for the next design request. Before working on it, fetch
+https://ziangzhu.site/home with a browser User-Agent and check that the seven lines in `<customhtml>` are still the ones
+on `a1be6f66ef73ee794ea99d3fdc513db06a5ba089` (they are in the HTML, see Gotchas); if the user changed anything in
+Cargo since, start from the page as it is then.
 
 ## Gotchas
 
