@@ -2,7 +2,7 @@
 
 For a fresh session picking up this repository. Read this first, then `README.md`, which describes every design on the
 site in full. Written 2026-12-21, at the end of the session that redesigned the project catalog on the works page and
-gave its projects thumbnails on hover, in a border like the box's lines.
+gave its projects thumbnails that show on hover and follow the cursor.
 
 ## The goal
 
@@ -16,9 +16,10 @@ The last session redesigned the project catalog on the works page (/home) from t
 content for the page, which the user pastes into Cargo themselves; at the user's request, a small addition to `site.js`
 so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer); then, again
 in `site.js`, the ball inverting over the whole of a lit row; then the projects' thumbnails, shown while a project's row
-is lit (`thumbnails.js`, the pictures in `thumbs/`), then a border round them like the box's lines. The catalog, its
-hover, the ball and the thumbnails are live (seven lines on `6c893c9`); the thumbnails' border was handed over on
-2026-12-21 (seven lines on `d77d983`), see "The exact next step".
+is lit (`thumbnails.js`, the pictures in `thumbs/`), then a border round them like the box's lines, then the thumbnails
+at half that size and following the cursor. The catalog, its hover, the ball and the first version of the thumbnails
+(888px, at the right of the box, no border) are live (seven lines on `6c893c9`); the border and the new size and place
+were handed over together on 2026-12-21 (seven lines on `a1be6f6`), see "The exact next step".
 
 ## What's done
 
@@ -85,56 +86,57 @@ branch the earlier sessions' designs were applied on); no pull request.
 - **Project thumbnails on hover** (asked for next, with four 888 x 888 pictures: "when you hover over a box that is tied
   to a specific project, it shows the thumbnail of the project on the right side of the browser *within the catalog box
   (fades in and out). The thumbnail size must remain true to its size."; the first picture for Golden Record
-  Experience, the second Architect, the third Emotional Response Filter, the last Home+Sentimental=). Asked where
-  exactly, the user chose "Full size, window's right": 888 x 888 against the box's right-hand line, in the middle of
-  the window, staying put as the page scrolls and from row to row, crossfading from one project to the next, never past
-  the box's lines, lying over whatever is under it (the ends of long titles too), smaller only in a window less than
-  888px high. `thumbnails.js` (new, its own line, last) puts a layer of pictures into the box; `catalog.css` places it.
-  The pictures are in `thumbs/` (golden-record, architect, emotional-response-filter, home-sentimental `.webp`), loaded
-  from jsDelivr on the same commit. Three are the uploads byte for byte. The Emotional Response Filter one came with a
-  fully see-through first column and a 93% opaque bottom row (an export artifact: a 1px tan or olive stripe would have
-  shown at its left edge): its ALPH chunk was dropped and the VP8X alpha flag cleared, the VP8 picture data byte for
-  byte the same (decoded, every other pixel identical). All four are sRGB with no EXIF or XMP.
-  Checked: the right picture on each of the four rows and none on the other four at eight window sizes (1918 x 932,
-  1440 x 900, 1440 x 790, 1694 x 1060, 2560 x 1300, 1280 x 720, 1024 x 1366, 3440 x 1440); its size min(888, the
-  window's height, the inside of the box), its right edge on the right-hand line (which stays drawn), centred in the
-  window as far as the box allows, all through a scroll of the whole page (0.00px off); drawn pixel for pixel; frame by
-  frame a fade of about 293ms in and out in step with the row's light (0.2%), the crossfade with the old picture whole
-  under the new one (the page never shows through), a change of mind half-way, out and straight back in, three quick
-  moves, each ending clean; leaving the window; a scroll under a still pointer (the picture is always the lit row's);
-  the ball inverted over the thumbnail (the pointer reaches the row under it); no layer and nothing downloaded on iPhone
-  14, iPad Mini, Pixel 7 and an iPad held sideways; the layout identical to before at all 11 sizes; nothing in Cargo's
-  editor (in a frame); the Architect link and back; the typewriter and Cargo leaving the pictures alone; a missing
-  picture (nothing shows) and a slow one (it shows once loaded); `data-fx-thumb`; `--fx-catalog-thumb` 600px and `none`
-  and a 0.6s fade set from Cargo's CSS; nothing without `catalog.css` or with the one before; print; less motion; the
-  earlier hover and cursor tests unchanged; end to end with all eleven files from jsDelivr. Live: the seven lines on
-  `6c893c9` are in Cargo's panel (checked 2026-12-21, the page's content unchanged).
+  Experience, the second Architect, the third Emotional Response Filter, the last Home+Sentimental=). The first version
+  showed them 888 x 888 against the box's right-hand line (the user's choice then: "Full size, window's right"), fading
+  in and out with the row's light and crossfading from one project to the next. `thumbnails.js` (new, its own line,
+  last) shows the pictures; `catalog.css` has their look. The pictures are in `thumbs/` (golden-record, architect,
+  emotional-response-filter, home-sentimental `.webp`), loaded from jsDelivr on the same commit. Three are the uploads
+  byte for byte. The Emotional Response Filter one came with a fully see-through first column and a 93% opaque bottom
+  row (an export artifact: a 1px tan or olive stripe would have shown at its left edge): its ALPH chunk was dropped and
+  the VP8X alpha flag cleared, the VP8 picture data byte for byte the same (decoded, every other pixel identical). All
+  four are sRGB with no EXIF or XMP. Live: the seven lines on `6c893c9` are in Cargo's panel (checked 2026-12-21, the
+  page's content unchanged).
 - **A border round the thumbnails** (asked for next: "Add a border to the thumbnails in color D6C6B0, with a border
   weight similar to that of the project catalog boxes."): each picture has a border of the box's own line,
-  `--fx-catalog-line` of `--fx-catalog-line-color` (2px of #D6C6B0), so it follows those settings, and it fades in and
-  out with its picture. Where it meets a line of the box - the right-hand one always, the top or the bottom one where
-  the thumbnail stops at it - it lies on that line, as two rows share one line, so no line is doubled; across a lit row
-  it is tan on tan, as the box's lines are. The picture stays 888 x 888 inside it (the frame is 892); only a window
-  less than 892px high (or a smaller box) makes it smaller: the whole thumbnail, border included, is then as high as
-  the window, so there the picture is up to 4px smaller than it was before the border. Only `catalog.css` changed (and
-  the README). Checked: the border 2px solid rgb(214, 198, 176) on all four sides at 1918 x 932, 1440 x 900, 1600 x 890,
-  1440 x 790, 1280 x 720, 2560 x 1300 and 1024 x 1366 (frame and picture 892/888, 890/886, 790/786, 720/716,
-  642.63/638.63 in a narrow box), every border pixel tan, its right-hand pixel the box's, the picture just inside it and
-  drawn pixel for pixel, the hidden thumbnail leaving the page exactly as without it, all through a scroll of the whole
-  page (0.000px off); the earlier thumbnail tests (the fades with the border fading too, 600px and 3px lines and a 0.6s
-  fade from Cargo's CSS, the shapes picture's edge beside the border); the layout identical at all 11 sizes; the hover,
-  edge and cursor tests; end to end with all eleven files from jsDelivr on `d77d983`.
-- **Handed over** with the seven lines below on `d77d983`, to replace the seven on `6c893c9`: only `catalog.css`
-  changed since then, the other files are as before; no page content to paste.
+  `--fx-catalog-line` of `--fx-catalog-line-color` (2px of #D6C6B0), so it follows those settings, outside the picture,
+  and it fades in and out with it. Handed over on `d77d983`, but never pasted: the next request came first.
+- **Smaller thumbnails that follow the cursor** (asked for next: "Adjust the thumbnail images; they're too big and are
+  blocking the project title. Make these images a bit smaller. Also, instead of placing the thumbnail to the right of
+  the catalog boxes, have it follow the cursor (to the right of the cursor). Test it in a live browser, and make sure
+  the image doesn't get distorted; keep the proportions right."): the pictures are 444 x 444 (half; 448 with the
+  border), less in a window under about 930px high, 32px to the right of the ball and level with it, moving exactly as
+  the ball does; always whole in the window, stopping with the border on the box's right-hand line. The fades, the
+  crossfade, the border and the pictures are as before. `thumbnails.js` and the thumbnail part of `catalog.css` were
+  rewritten for it, with one new setting, `--fx-catalog-thumb-gap`. The user was told the one thing that comes with
+  "to the right of the cursor": with the pointer at the start of a title, the thumbnail covers the rest of that title.
+  Checked on the live page with these files, in Chromium, in Firefox 162 and in WebKitGTK 2.52 (Safari's engine; real
+  windows there, moved over with the system's mouse), at normal and double density:
+  - the proportions: off the screen itself, at densities 0.9, 1, 1.1, 1.25, 1.5 and 2, every thumbnail as many screen
+    pixels across as down, its whole border there, and the picture in it matching the user's file best unstretched
+    (compared with copies 1 to 6 pixels wider, narrower, higher and lower); at double density in a 1918 x 932 window
+    identical to the file, pixel for pixel. Pictures that are not square (1200 x 600, 600 x 1200, 200 x 200) keep their
+    shape and are never enlarged;
+  - the motion, frame by frame, slowly, quickly, in a zigzag, out of the box, at the top and the bottom of the window:
+    never more than the rounding (half a pixel) off its place beside the ball, never cut off, never out of square;
+  - the right picture on each of the four rows and none on the others in windows from 700 x 932 to 3440 x 1440; the
+    stop at the right-hand line; the fades beginning in the same moment as the row's light, as long, the same curve; the
+    page never showing through a crossfade; the pointer leaving the window and coming back elsewhere (no flight); the
+    page scrolling under a still pointer; a window made smaller while it shows; the ball inverted over it (Chromium,
+    Firefox); under the hamburger and the menu; nothing on phones and tablets, nothing in Cargo's editor, on the other
+    pages, in print; missing and slow pictures; `data-fx-thumb`; every setting; nothing with an older or no
+    `catalog.css`; the layout of the page identical at all 11 sizes; the hover, edge and cursor tests; end to end with
+    all eleven files from jsDelivr.
+- **Handed over** with the seven lines below on `a1be6f6`, to replace the seven on `6c893c9`: only `catalog.css` and
+  `thumbnails.js` changed since then, the other files are as before; no page content to paste.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/site.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/site.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/pagefade.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/typewriter.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/clocktick.js" defer></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/catalog.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/thumbnails.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/site.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/pagefade.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/typewriter.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/clocktick.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/catalog.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/thumbnails.js" defer></script>
 ```
 
 ### Ticking sound of the menu clock (2026-12-20)
@@ -232,22 +234,35 @@ Merged into the default branch
   inverted ball shows dark blue on the tan.
 
 ### Project thumbnails
-- **The place is pure CSS.** The layer is absolutely placed over the whole box, its lines included (since the border;
-  `.fx-catalog` became `position: relative`, which changes nothing else), and the picture frame in it is
-  `position: sticky` with `top: calc(50vh - S / 2)` and `margin-left: auto`: the browser itself keeps it in the middle
-  of the window and stops it at the box's top and bottom, with no script and no lag on scroll. Every ancestor up to
-  `<html>` has `overflow: visible`, so sticky follows the window (bodycopy's `contain: layout` does not stop it,
-  checked). `S` is `min(--fx-catalog-thumb + 2 * --fx-catalog-line, 100vh, 100cqw, 100cqh)`, the picture and its
-  border: the layer is a size container, so the frame is never bigger than the box (behind `@supports`, since a `var()`
-  declaration cannot fall back to an earlier one; without container units it is `min(892px, 100vh)`).
+- **One layer over the page, moved by the script.** `.fx-catalog-thumbs` is the last thing in the body and
+  `position: fixed` (z-index 100: over the page, under the menu, the hamburger, the page fade and the ball), so it is
+  placed in the window, as the ball is: a scroll does not move it at all, and nothing in the page changes. Inside the
+  page it could not be: bodycopy has `contain: layout`, which makes a fixed element relative to it. The script hands
+  the catalog's settings on to the layer (`SETTINGS`), so they are still set on `.fx-catalog` in Cargo.
+- **It moves exactly as the ball does:** the ball covers a quarter of the way to the mouse in each frame (`site.js`,
+  `cx += (x - cx) * 0.25`), and `glide()` runs the same formula from the same start, so the 32px between them never
+  change, however fast the pointer goes. (If the ball's 0.25 is ever changed, change `GLIDE` too.) Only when the pointer
+  comes into the window does the thumbnail start at the mouse at once, while the ball flies in from where it left: the
+  thumbnail would have crossed the page as it faded in.
+- **Where it stops:** at the right-hand line of the box (`min(ball + gap, line - size)`), then the cursor goes on over
+  it; inside the box's top and bottom lines when the box is higher than it is; and always 16px (`EDGE`) from the top and
+  bottom of the window, which counts more than the box.
+- **What it covers:** the user asked for it to the right of the cursor, so at the start of a title it covers the rest of
+  that title. The alternative, if they ask: hold it past the lit title's end until the cursor has passed it (for the
+  two longest titles that is nearly where the first version stood, so it would not follow the cursor there).
+- **The size:** `min(444px, 33.1rem)`: half of 888, exactly 444 in the user's window (1918 x 932, where a rem is
+  13.42px), and in lower windows in step with the titles (always about 2.6 rows). In Cargo's mobile view on a computer
+  (a narrow window; a rem is larger there and the titles smaller) it is 13rem.
+- **Never distorted:** the pictures have `width: auto; height: auto` under a maximum of the frame (so also never
+  enlarged), and the frame is rounded down to whole device pixels, the same number across and down, and moved by whole
+  device pixels (`Math.round(x * d) / d`). Without the rounding a 1.25 density could draw a picture one pixel wider than
+  high, and the border blurred. At a whole density (1, 2) the size is whole CSS pixels: with 380.5px at 2x, WebKit cut
+  the last half pixel off, and with it a quarter of the border on the right and at the bottom.
 - **The border is each picture's own** (`box-sizing: border-box`, so the picture is the frame less two lines), not the
   frame's: it fades in and out with its picture, and in a crossfade the held picture keeps it whole under the new one,
-  so it never dips. It lies on the box's lines where they meet (the frame's right edge on the box's outer edge, the
-  border's pixels exactly the line's), as the rows share their lines: a border beside the line would have doubled it
-  (a 4px stripe, or two lines with a gap). The picture keeps its 888px inside the border ("true to its size"), so the
-  frame grew to 892. In a window less than 892px high the frame is the window's height, as before, and the picture
-  inside it up to 4px smaller than before the border, so that the whole border shows, none of it cut off by the
-  window's edges.
+  so it never dips.
+- **With an older or no `catalog.css` nothing shows** (the layer counts only when the stylesheet makes it
+  `position: fixed`; until then it is `display: none` and no picture is asked for).
 - **A script for the pictures,** because the page content cannot hold them without a new paste, and `catalog.css` stays
   pure CSS. It finds the rows by their title's letters (no content change needed), and a row can name its own picture
   with `data-fx-thumb` (a name in `thumbs/`, an address, or `none`). It finds its own address through
@@ -257,20 +272,17 @@ Merged into the default branch
   fade starts in the same frame as the row's (checked: 0.2% apart in every frame). After a scroll or a resize it also
   looks at `:hover` 150ms later (Chromium sends the mouse events after a scroll too, checked).
 - **The crossfade is managed by the script:** the new picture fades in on top (a rising z-index) while the old one is
-  held whole under it (`fx-held`), and once the new one is in (the fade plus 50ms) the old one is cut, without a fade,
-  out of sight. Back to the held picture before that: the ones over it fade back out. Out and straight back in: it
-  turns round where it is. Pure CSS (two simultaneous fades, or a delayed fade-out) dipped to the page between two
-  pictures or jumped on a quick change of mind.
+  held whole under it (`fx-held`), and once the new one is in (the fade plus 50ms, and longer on a slow computer: until
+  its opacity is 1) the old one is cut, without a fade, out of sight. Back to the held picture before that: the ones
+  over it fade back out. Out and straight back in: it turns round where it is. Pure CSS (two simultaneous fades, or a
+  delayed fade-out) dipped to the page between two pictures or jumped on a quick change of mind.
 - **Ready before shown:** the pictures load as soon as the catalog is there (low priority, about 1.1 MB in all), and a
   picture shows only once it is decoded (`img.decode()`); a missing one never shows, and one still loading shows when
   it arrives if the pointer is still on its row.
 - **Only on `(hover: hover)`,** the row's light's own condition: on phones and tablets nothing is built and nothing
   downloaded. Only with `catalog.css` drawing the box (rows as tables) and `--fx-catalog-thumb` set and not `none`.
-- **It sits on top:** z-index 1 within the page, so the fixed hamburger, the menu and the cursor stay above it (the
-  hamburger shows over its top-right corner when it is near the top of the window). `pointer-events: none`, so the rows
-  under it still take the hover and clicks, and the cursor sees the row (the ball stays inverted over the thumbnail).
-- **Sharpness:** an 888px picture at 888 CSS px is drawn pixel for pixel on ordinary screens and stretched twice on
-  high-density ones (Retina), so it looks a little soft there; 1776px versions would be sharp at the same size.
+- **The pointer goes through it** (`pointer-events: none`), so the rows under it still take the hover and clicks, and
+  the cursor sees the row (the ball stays inverted over the thumbnail).
 
 ### Ticking sound
 - **Its own file and its own line.** The Dec 3 files stay byte for byte as they were, the sound can be removed by
@@ -309,22 +321,24 @@ Merged into the default branch
 - `catalog.css`: new, the whole feature. Settings at the top: `--fx-catalog-line` 2px, `--fx-catalog-line-color`
   #D6C6B0, `--fx-catalog-space` 0.4, `--fx-catalog-indent` 0.226, `--fx-catalog-label` 0.2355 (phones: label 0.5,
   indent 0.4), `--fx-catalog-hover-fill` #D6C6B0, `--fx-catalog-hover-text` #5E6B4E, `--fx-catalog-fade` 0.3s,
-  `--fx-catalog-thumb` 888px. The hover rules are the `@media (hover: hover)` block, and the thumbnails' place the block
-  after it, at the end.
-- `thumbnails.js`: new, the thumbnails' script. Settings at the top: `THUMBS` (title to picture).
+  `--fx-catalog-thumb` min(444px, 33.1rem) (the mobile view 13rem), `--fx-catalog-thumb-gap` 32px. The hover rules are
+  the `@media (hover: hover)` block, and the thumbnails' look the block after it, at the end.
+- `thumbnails.js`: new, the thumbnails' script. Settings at the top: `THUMBS` (title to picture); `GLIDE` and `EDGE`
+  under it.
 - `thumbs/`: new, the four pictures.
 - `README.md`: `catalog.css`, `thumbnails.js` and `thumbs/` in "Files", the "Project catalog on the works page" section
   (with "A row lights up" and "A project's thumbnail"), and both lines under "Loading it in Cargo".
 - `site.js`: `overCatalogLine()` and `lineWidth()`, then `overLitRow()` and `showsColor()`, added next to `overRule()`,
   and one call to each in `overText()`; nothing else in it changed.
-- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `d77d983`.
+- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `a1be6f6`.
 - Not changed: `site.css`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
 - In Cargo (by the user, not in this repository): /home's content, and the sixth and seventh lines in the HTML panel.
 
 Commits: `45b612b` (`catalog.css` and the README), `80b7993` (the cursor over the catalog's lines: `site.js` and the
 README), `fc3a19b` (the hover: `catalog.css` and the README), `5f25a5d` (the ball over a lit row: `site.js` and the
 README), `6c893c9` (the thumbnails: `thumbnails.js`, `thumbs/`, `catalog.css` and the README), `d77d983` (the
-thumbnails' border: `catalog.css` and the README).
+thumbnails' border: `catalog.css` and the README), `a1be6f6` (smaller, and following the cursor: `thumbnails.js`,
+`catalog.css` and the README).
 
 ### Ticking sound
 - `clocktick.js`: new, the whole feature. Settings at the top: `BEATS` 8, `VOLUME` 0.04, `FADE_IN` 400, `FADE_OUT` 180,
@@ -341,21 +355,23 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
-- **The border in Cargo:** the user replaces the seven lines on `6c893c9` with the seven on `d77d983`; until then the
-  thumbnails are live without their border.
-- **Sharper thumbnails on Retina screens,** only if the user asks: 1776 x 1776 versions of the pictures, shown at the
-  same 888px (see Key decisions).
-- **Real browsers:** everything was tested in Playwright's Chromium on the live site, with phones emulated. Not yet
-  checked in Safari, in Firefox or on a real iPhone (Safari's audio, the iPhone's silent switch, the ink alignment and
-  the catalog's baselines under other font renderers). Only if the user asks or has a device at hand.
+- **The new thumbnails in Cargo:** the user replaces the seven lines on `6c893c9` with the seven on `a1be6f6`; until
+  then the first version is live (888px, at the right of the box, no border).
+- **The thumbnail and the start of a title,** only if the user asks: see "What it covers" in Key decisions.
+- **Safari and phones:** the thumbnails were tested in Chromium, Firefox and WebKitGTK (Safari's engine on Linux, not
+  Safari itself); everything else in Chromium only, with phones emulated. Not yet checked in Safari or on a real iPhone
+  (the ball's inverting, Safari's audio, the iPhone's silent switch, the ink alignment and the catalog's baselines under
+  other font renderers). WebKitGTK here draws the inverted ball white, on the live site as well as with these files: it
+  does not paint `mix-blend-mode` on such a layer, so it says nothing about Safari. Only if the user asks or has a
+  device at hand.
 - **Ultracode:** see Gotchas, if the user brings it up.
 
 ## The exact next step
 
-Check whether the thumbnails' border is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
-`site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/` on all seven lines in `<customhtml>` (it is in the HTML, see
-Gotchas), `thumbnails.js` the last. If they changed anything else in Cargo, re-read the page before working on it.
-Then ask for the next design request.
+Check whether the smaller, following thumbnails are live: fetch https://ziangzhu.site/home with a browser User-Agent
+and look for `site-design@a1be6f66ef73ee794ea99d3fdc513db06a5ba089/` on all seven lines in `<customhtml>` (it is in the
+HTML, see Gotchas), `thumbnails.js` the last. If they changed anything else in Cargo, re-read the page before working
+on it. Then ask for the next design request.
 
 ## Gotchas
 
@@ -434,10 +450,19 @@ Then ask for the next design request.
 - Playwright's `waitUntil: 'networkidle'` also waits for slow pictures: to test a picture that loads late, go to the page
   with `'domcontentloaded'`.
 - A picture's see-through edges: decode it on a canvas and look at the alpha of its first and last rows and columns.
-- The thumbnail's pixels: the hamburger (fixed, in `nav.fx-nav`) is drawn over its top-right corner near the top of
-  the window, so leave the nav's rects out when comparing; and to tell its border from the tan letters under it,
-  compare with the same page with the layer hidden (`display: none`), not by counting tan pixels. To take away a style
-  a test added, keep the handle `addStyleTag` returns: the last `<style>` in the document is Cargo's.
+- The thumbnail's pixels: the hamburger (fixed, in `nav.fx-nav`) is drawn over it near the top right of the window, so
+  leave the nav's rects out when comparing. To take away a style a test added, keep the handle `addStyleTag` returns:
+  the last `<style>` in the document is Cargo's.
+- Screen densities that are not whole (1.1, 1.25, 1.5, zoom): Playwright's `deviceScaleFactor` draws them a pixel off;
+  start Chromium with `--force-device-scale-factor=1.25` and use `viewport: null` for what a real screen shows.
+- **Firefox and WebKit:** Playwright's own builds cannot be downloaded here. What worked: Firefox and geckodriver from
+  conda-forge; WebKitGTK and `webkit2gtk-driver` from Ubuntu's packages; each on its own Xvfb screen, driven over
+  WebDriver, the mouse moved with `xdotool` and the screen read with ffmpeg's `x11grab`. The page came through a small
+  local proxy that answers `http://ziangzhu.site/home` with today's page, the seven lines pointing at the working copy,
+  and passes everything else on. For WebKit give that proxy to MiniBrowser itself (`--proxy=http://...`): the driver's
+  own proxy setting makes it speak TLS to the proxy, and all of Cargo's files fail. Firefox needs the container's
+  certificate through `distribution/policies.json`. WebKit draws in software there, 5 to 20 frames a second, so wait for
+  the ball to come to rest before measuring, and read the fades from `document.getAnimations()`, not from frames.
 
 ### Git
 - The default branch is `claude/sharp-franklin-efcb9c`, not `main` (`main` exists, at `6f4d3e8`, behind it; it is not
