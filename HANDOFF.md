@@ -12,9 +12,10 @@ design refinements, one request at a time, asked for by the user in conversation
 reworks it.
 
 The last session redesigned the project catalog on the works page (/home) from the user's mockup: `catalog.css` plus new
-content for the page, which the user pastes into Cargo themselves, and, at the user's request, a small addition to
-`site.js` so that the cursor inverts over the catalog's lines. It was handed over on 2026-12-21; see "The exact next
-step" for checking whether it is live.
+content for the page, which the user pastes into Cargo themselves; at the user's request, a small addition to `site.js`
+so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer). The
+catalog is live (lines on `80b7993`); the hover effect was handed over on 2026-12-21 (lines on `fc3a19b`), see "The
+exact next step".
 
 ## What's done
 
@@ -49,17 +50,32 @@ branch the earlier sessions' designs were applied on); no pull request.
   Checked: every line and its reach at five window sizes, no flip 9px away or at the box's outside corners, text, labels,
   links and the page's own `<hr>` as before, nothing under the open menu or its darkened page, a link round a whole row,
   and no phantom lines without `catalog.css`.
-- **Handed over** with the six lines below and the full new /home content to paste in Code View (select all, paste).
-  Until the user does both, the live site still shows the old catalog and the five lines on `6f4d3e8`. The lines were
-  first handed over on `45b612b`; after the cursor change they are on `80b7993`.
+- **Handed over** with the six lines and the full new /home content to paste in Code View (select all, paste). The
+  lines were first handed over on `45b612b`, then on `80b7993` after the cursor change. **Live** (checked on
+  2026-12-21): the user pasted the content and the six lines on `80b7993`. The content arrived identical but for one
+  character: the non-breaking space that stood alone at the start of the line after the `<hr />` under the first
+  sentence ("ZIANGZHU... is a multidisciplinary graphic designer") became an ordinary space, which collapses. So the
+  blank line between that `<hr />` and "Who constructs bridges..." is gone, and the sentence and everything below sit
+  one line higher (46.7px at 1918 x 932, 26px on an iPhone 14). The user was told, with the fix: in /home's Code View
+  type `<br />` right after that `<hr />` (`<hr /><br />`), which gives exactly the old spacing (checked at 1918 x 932,
+  1440 x 900 and iPhone 14).
+- **A row lights up on hover** (asked for next: "the box's color will turn into D6C6B0, and the text color inside the
+  box will turn into 5E6B4E. The hover effect is a fade in and out"): the row under the pointer fills with #D6C6B0 and
+  every word in it turns #5E6B4E, a 0.3s `ease` fade both ways, only on devices that hover. Checked frame by frame in
+  Chromium: the colors after the fade (computed and in the pixels), a fade of about 280ms in and out with no jump, title,
+  label, link and an italic word in step in every frame, the fill in step with the words and tan all along, every line
+  tan in every frame, the neighbors untouched, row to row (one fades out as the next fades in), reversed half-way, all
+  13 edge rows, a settings override in Cargo's CSS, no hover on iPhone 14, iPad Mini and Pixel 7, the layout identical
+  to before at all 11 sizes, the cursor tests unchanged, and end to end with all six files from jsDelivr.
+- **Handed over** with the six lines below on `fc3a19b`. Only `catalog.css` changed; the page content is as before.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/site.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/site.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/pagefade.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/typewriter.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/clocktick.js" defer></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/catalog.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/site.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/pagefade.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/typewriter.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/clocktick.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/catalog.css">
 ```
 
 ### Ticking sound of the menu clock (2026-12-20)
@@ -131,6 +147,22 @@ Merged into the default branch
   border widths), so it follows the settings and finds nothing without the stylesheet. Unlike `overRule` it first checks
   that the catalog is what the pointer is on (`elementFromPoint`): there are many more lines, and the open menu covers
   part of the box. The bar at the top is see-through and lets clicks through, so lines under it count, like text there.
+- **The lines' color became a setting** (`--fx-catalog-line-color`, #D6C6B0) for the hover: they were `currentColor`,
+  which would have turned them olive with a lit row's words (and the shared line olive at its edge). The cost: a new
+  title color in Cargo's text style no longer recolors the lines; the README says to change the setting with it.
+- **Hover only on `(hover: hover)`,** the same devices as the custom cursor (`site.js` stops on `(hover: none)`), so a tap
+  on a phone or tablet never leaves a row lit; an iPad with a trackpad counts as touch.
+- **0.3s `ease`,** the hamburger's color fade (`--fx-catalog-fade`). It stays for reduced motion: a color fade is not
+  motion, and the clock's switch keeps its color fade there too (the hamburger's is dropped only because `.fx-nav` loses
+  all its transitions).
+- **Every element in a row gets the olive and the same transition** (`:hover *`), because labels and links carry their
+  own Cargo colors; all transitions start in the same style change, so they stay in step (checked per frame, also for an
+  italic word that only inherits its color, and when reversed half-way). `(0,3,0)` beats Cargo's text-style and link
+  colors (`.page a.active` is `(0,2,1)`); an inline color set in Cargo's editor would still win.
+- **The fill is the row's background,** which paints under its own borders, so a lit row is one solid tan box whose
+  edges are the lines; the rows overlap by a line, and every line is tan, so no seam shows.
+- **The cursor was left as it is:** over the empty part of a lit row the ball is the plain white one (faint on the tan),
+  over its words and lines the inverted one. Changing that needs `site.js`, so the user was asked.
 
 ### Ticking sound
 - **Its own file and its own line.** The Dec 3 files stay byte for byte as they were, the sound can be removed by
@@ -166,18 +198,20 @@ Merged into the default branch
 ## Files changed
 
 ### Project catalog
-- `catalog.css`: new, the whole feature. Settings at the top: `--fx-catalog-line` 2px, `--fx-catalog-space` 0.4,
-  `--fx-catalog-indent` 0.226, `--fx-catalog-label` 0.2355 (phones: label 0.5, indent 0.4).
-- `README.md`: `catalog.css` in "Files", the "Project catalog on the works page" section, and its line under "Loading it
-  in Cargo".
+- `catalog.css`: new, the whole feature. Settings at the top: `--fx-catalog-line` 2px, `--fx-catalog-line-color`
+  #D6C6B0, `--fx-catalog-space` 0.4, `--fx-catalog-indent` 0.226, `--fx-catalog-label` 0.2355 (phones: label 0.5,
+  indent 0.4), `--fx-catalog-hover-fill` #D6C6B0, `--fx-catalog-hover-text` #5E6B4E, `--fx-catalog-fade` 0.3s. The
+  hover rules are the `@media (hover: hover)` block at the end.
+- `README.md`: `catalog.css` in "Files", the "Project catalog on the works page" section (with "A row lights up"), and
+  its line under "Loading it in Cargo".
 - `site.js`: `overCatalogLine()` and `lineWidth()` added next to `overRule()`, and one call to it in `overText()`;
   nothing else in it changed.
-- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `80b7993`.
+- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `fc3a19b`.
 - Not changed: `site.css`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
 - In Cargo (by the user, not in this repository): /home's content, and the sixth line in the HTML panel.
 
 Commits: `45b612b` (`catalog.css` and the README), `80b7993` (the cursor over the catalog's lines: `site.js` and the
-README).
+README), `fc3a19b` (the hover: `catalog.css` and the README).
 
 ### Ticking sound
 - `clocktick.js`: new, the whole feature. Settings at the top: `BEATS` 8, `VOLUME` 0.04, `FADE_IN` 400, `FADE_OUT` 180,
@@ -194,9 +228,11 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
-- **The catalog in Cargo:** the user pastes the new /home content (Code View) and the six lines (HTML panel). Until then
-  the live site has the old catalog. If they paste only the content, the catalog shows as plain text; if only the
-  lines, nothing changes.
+- **The hover in Cargo:** the user replaces the six lines with the ones on `fc3a19b`; until then the catalog is live
+  without the hover. Also theirs to do: the `<br />` after the `<hr />` above "Who constructs bridges..." (see "What's
+  done"), if they want the old spacing back.
+- **The ball over a lit row:** the user was asked whether it should invert over the empty part of a lit row too (a
+  change in `site.js`, `overText`); wait for their answer.
 - **Real browsers:** everything was tested in Playwright's Chromium on the live site, with phones emulated. Not yet
   checked in Safari, in Firefox or on a real iPhone (Safari's audio, the iPhone's silent switch, the ink alignment and
   the catalog's baselines under other font renderers). Only if the user asks or has a device at hand.
@@ -204,10 +240,11 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## The exact next step
 
-Check whether the catalog is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
-`class="fx-catalog"` in the page content and the `catalog.css` line in `<customhtml>` (both are in the HTML, see
-Gotchas). If both are there, confirm with the user that it looks as they designed it; if they changed anything in
-Cargo, re-read the page before working on it. Then ask for the next design request.
+Check whether the hover is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
+`site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/` on all six lines in `<customhtml>`, and in the page content
+whether the `<hr />` above "Who constructs bridges..." is followed by `<br />` (both are in the HTML, see Gotchas). If
+they changed anything else in Cargo, re-read the page before working on it. Then take the user's answer about the ball
+over a lit row, and the next design request.
 
 ## Gotchas
 
@@ -260,8 +297,12 @@ Cargo, re-read the page before working on it. Then ask for the next design reque
 - **Page content** is stored as HTML (Code View shows it). It is in the site's HTML twice: inside `<bodycopy>` and in
   `__PRELOADED_STATE__` (`pages.byId.<page id>.content`; /home is `G2902109730`). Cargo keeps custom HTML in it (a
   `<style>` block on `/`, `data-` attributes in the menu), and its documentation says classes of one's own can be used;
-  that the `fx-catalog` class survives Cargo's editor is confirmed once the catalog is live. Cargo's editor once wrote
-  an inline `display: inline-block; border-width: 0rem; ...` onto a title span (its border setting for text).
+  the `fx-catalog` class came through the user's paste intact. Cargo's editor once wrote an inline `display:
+  inline-block; border-width: 0rem; ...` onto a title span (its border setting for text).
+- **A non-breaking space alone on a line can be lost** on the way into Cargo: in the pasted /home content the one at
+  the start of a line, between an `<hr />` and a `<column-set>`, came back as an ordinary space (which collapses, so its
+  blank line went), while those next to words came through. In content handed over, make a blank line with `<br />`, as
+  Cargo itself does, not with a lone `&nbsp;`; after a paste, diff the live content against what was given.
 - Inter's metrics (for lining things up by the letters): ascent 0.969, descent 0.241, capitals 0.727 of the size. In a
   line of height 1.2 the capitals start 0.2367 below its top and the baseline is 0.236 above its bottom.
 
