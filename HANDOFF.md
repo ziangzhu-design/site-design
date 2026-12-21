@@ -12,7 +12,8 @@ design refinements, one request at a time, asked for by the user in conversation
 reworks it.
 
 The last session redesigned the project catalog on the works page (/home) from the user's mockup: `catalog.css` plus new
-content for the page, which the user pastes into Cargo themselves. It was handed over on 2026-12-21; see "The exact next
+content for the page, which the user pastes into Cargo themselves, and, at the user's request, a small addition to
+`site.js` so that the cursor inverts over the catalog's lines. It was handed over on 2026-12-21; see "The exact next
 step" for checking whether it is live.
 
 ## What's done
@@ -43,16 +44,22 @@ branch the earlier sessions' designs were applied on); no pull request.
   the box's top line exactly where the old top line was, the footer as far below the box as it was below the old bottom
   line; the cursor and the Architect link work. Edge cases (stray `<br>`s, empty or missing labels, a link or italics
   round a whole row or round a title and its label, Cargo's own border setting on a title, very long words) all hold.
+- **The cursor over the box's lines** (asked for by the user after the first hand-over): `site.js` now treats the
+  catalog's lines like `<hr>` rules, so the ball inverts within a few pixels of them, along them (`overCatalogLine`).
+  Checked: every line and its reach at five window sizes, no flip 9px away or at the box's outside corners, text, labels,
+  links and the page's own `<hr>` as before, nothing under the open menu or its darkened page, a link round a whole row,
+  and no phantom lines without `catalog.css`.
 - **Handed over** with the six lines below and the full new /home content to paste in Code View (select all, paste).
-  Until the user does both, the live site still shows the old catalog and the five lines on `6f4d3e8`.
+  Until the user does both, the live site still shows the old catalog and the five lines on `6f4d3e8`. The lines were
+  first handed over on `45b612b`; after the cursor change they are on `80b7993`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/site.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/site.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/pagefade.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/typewriter.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/clocktick.js" defer></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/catalog.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/site.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/pagefade.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/typewriter.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/clocktick.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@80b79939e8f6a84cf1075a5f827877bc3d497f12/catalog.css">
 ```
 
 ### Ticking sound of the menu clock (2026-12-20)
@@ -95,7 +102,8 @@ Merged into the default branch
 ### Project catalog
 - **Cargo text plus a stylesheet, no script.** The user wanted to edit the catalog in Cargo, so the words, links and
   rows live in the page and `catalog.css` only styles them; nothing changes the page, and without the file the rows
-  show as plain text. It is its own file and line, so the Dec 3 files stay as they were.
+  show as plain text. It is its own file and line, so the Dec 3 files stayed as they were (until the user asked for
+  the cursor change in `site.js`, below).
 - **The title's size is the base unit.** The title stays CM_Title_Basic_Alt at 8rem (2rem on phones), as asked, and
   every space is a share of it, measured from the mockup (title 80.26 image px): 0.4 from a line to the capitals above
   and below them, 0.226 from the left line to the title (its ink at about 0.29, as in the mockup), 0.4 from the label to
@@ -117,8 +125,12 @@ Merged into the default branch
   only that break changes.
 - **Settings in Cargo:** Cargo puts its own CSS after `<customhtml>`, so a rule in Cargo's CSS editor wins over
   `catalog.css` at equal specificity: `.fx-catalog { --fx-catalog-line: 3px; }` works there (checked).
-- **The cursor does not invert over the box's lines:** `site.js` inverts only over `<hr>` elements, and the lines are
-  borders. Making it invert there needs a change to `site.js`, a Dec 3 file: offered to the user, not done.
+- **The cursor and the box's lines:** `site.js` inverted only over `<hr>` elements, and the lines are borders, so the
+  user was asked and said yes to a change in `site.js` (a Dec 3 file). `overCatalogLine` mirrors `overRule` (same
+  `RULE_REACH`, along the line only) and reads the rows' borders as drawn (`catalog.css`'s row selectors, the computed
+  border widths), so it follows the settings and finds nothing without the stylesheet. Unlike `overRule` it first checks
+  that the catalog is what the pointer is on (`elementFromPoint`): there are many more lines, and the open menu covers
+  part of the box. The bar at the top is see-through and lets clicks through, so lines under it count, like text there.
 
 ### Ticking sound
 - **Its own file and its own line.** The Dec 3 files stay byte for byte as they were, the sound can be removed by
@@ -158,12 +170,14 @@ Merged into the default branch
   `--fx-catalog-indent` 0.226, `--fx-catalog-label` 0.2355 (phones: label 0.5, indent 0.4).
 - `README.md`: `catalog.css` in "Files", the "Project catalog on the works page" section, and its line under "Loading it
   in Cargo".
-- `HANDOFF.md`: this file, in its own commit after `45b612b`. It changes no site file, so the Cargo lines stay on
-  `45b612b`.
-- Not changed: `site.css`, `site.js`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
+- `site.js`: `overCatalogLine()` and `lineWidth()` added next to `overRule()`, and one call to it in `overText()`;
+  nothing else in it changed.
+- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `80b7993`.
+- Not changed: `site.css`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
 - In Cargo (by the user, not in this repository): /home's content, and the sixth line in the HTML panel.
 
-Commit: `45b612b` (`catalog.css` and the README).
+Commits: `45b612b` (`catalog.css` and the README), `80b7993` (the cursor over the catalog's lines: `site.js` and the
+README).
 
 ### Ticking sound
 - `clocktick.js`: new, the whole feature. Settings at the top: `BEATS` 8, `VOLUME` 0.04, `FADE_IN` 400, `FADE_OUT` 180,
@@ -172,7 +186,8 @@ Commit: `45b612b` (`catalog.css` and the README).
 - `HANDOFF.md`: the handoff notes, in their own commit (`566c36e`). They change no site file, so the Cargo lines stayed
   on `6f4d3e8`.
 - Not changed, and not to be changed unless the user asks: `site.css`, `site.js`, `pagefade.js` and `typewriter.js`
-  (the same bytes as on Dec 3, `55b6c53`), and the clock's design (drawn in `site.js`, colored in `site.css`).
+  (the same bytes as on Dec 3, `55b6c53`, until the catalog session added to `site.js`), and the clock's design (drawn
+  in `site.js`, colored in `site.css`).
 
 Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quieter), `7d810e1` (README), `5b60b9b`
 (alignment), `0fa3b7a` (the line), merged as `6f4d3e8`.
@@ -182,8 +197,6 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 - **The catalog in Cargo:** the user pastes the new /home content (Code View) and the six lines (HTML panel). Until then
   the live site has the old catalog. If they paste only the content, the catalog shows as plain text; if only the
   lines, nothing changes.
-- **Offered, not done:** making the cursor invert over the catalog's lines (a change to `site.js`, so only if the user
-  says yes).
 - **Real browsers:** everything was tested in Playwright's Chromium on the live site, with phones emulated. Not yet
   checked in Safari, in Firefox or on a real iPhone (Safari's audio, the iPhone's silent switch, the ink alignment and
   the catalog's baselines under other font renderers). Only if the user asks or has a device at hand.
@@ -208,7 +221,8 @@ Cargo, re-read the page before working on it. Then ask for the next design reque
   in Cargo itself (such as page content to paste) come before that sentence. When the user asks for the lines, give
   exactly that block, not test scripts or reports (one was deleted at the user's request).
 - Change only what was asked, and say plainly afterwards what changed and what did not: the user checks.
-- The Dec 3 design is final: never touch the four Dec 3 files or the clock's design unless asked.
+- The Dec 3 design is final: never touch the four Dec 3 files or the clock's design unless asked. (`site.js` has one
+  addition since, asked for on 2026-12-21: the cursor over the catalog's lines.)
 - **Colors:** #D6C6B0 tan, #5E6B4E olive, #A0522D sienna, #2B2A28 near-black. Menu pairs (background: text and lines):
   #5E6B4E: #D6C6B0, #D6C6B0: #5E6B4E, #2B2A28: #A0522D, #A0522D: #2B2A28; any other background keeps Cargo's design.
   New menu elements follow these pairs. **Type:** Inter.
