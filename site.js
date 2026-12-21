@@ -933,6 +933,36 @@
       }
       return false;
     }
+    // The project catalog on the works page (catalog.css) draws its lines as the borders of its rows, not as <hr>s.
+    // They count the same way: within RULE_REACH of a row's edge, and along it. Only where the catalog itself is what
+    // the pointer is on, so a line under the open menu (or under its darkened page) does not count.
+    function overCatalogLine(px, py) {
+      var boxes = document.getElementsByClassName("fx-catalog");
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i].getBoundingClientRect();
+        if (px < b.left - RULE_REACH || px > b.right + RULE_REACH || py < b.top - RULE_REACH || py > b.bottom + RULE_REACH) continue;
+        var hit = document.elementFromPoint(px, py);
+        if (!hit || !(boxes[i].contains(hit) || hit.contains(boxes[i]))) continue;
+        var rows = boxes[i].querySelectorAll(":scope > .cmtitlebasicalt-, :scope > a > .cmtitlebasicalt-");   // as in catalog.css
+        for (var j = 0; j < rows.length; j++) {
+          var r = rows[j].getBoundingClientRect();
+          if (px < r.left - RULE_REACH || px > r.right + RULE_REACH || py < r.top - RULE_REACH || py > r.bottom + RULE_REACH) continue;
+          var cs = getComputedStyle(rows[j]);
+          if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.05) continue;
+          var alongX = px >= r.left && px <= r.right, alongY = py >= r.top && py <= r.bottom;
+          if (alongX && lineWidth(cs, "Top") && py <= r.top + lineWidth(cs, "Top") + RULE_REACH) return true;
+          if (alongX && lineWidth(cs, "Bottom") && py >= r.bottom - lineWidth(cs, "Bottom") - RULE_REACH) return true;
+          if (alongY && lineWidth(cs, "Left") && px <= r.left + lineWidth(cs, "Left") + RULE_REACH) return true;
+          if (alongY && lineWidth(cs, "Right") && px >= r.right - lineWidth(cs, "Right") - RULE_REACH) return true;
+        }
+      }
+      return false;
+    }
+    // How thick a box's line is on one side (0 when there is none)
+    function lineWidth(cs, side) {
+      var style = cs["border" + side + "Style"];
+      return style === "none" || style === "hidden" ? 0 : parseFloat(cs["border" + side + "Width"]) || 0;
+    }
     // The clock in the menu is drawn as one picture and never takes a click, so look at its box
     function overClock(px, py) {
       if (!document.documentElement.classList.contains("fx-clock-up")) return false;
@@ -942,7 +972,7 @@
       return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
     }
     function overText(px, py) {
-      if (overRule(px, py) || overClock(px, py)) return true;
+      if (overRule(px, py) || overCatalogLine(px, py) || overClock(px, py)) return true;
       var els = [];
       collect(document, px, py, els, 0);
       for (var i = 0; i < els.length; i++) {
