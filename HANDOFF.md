@@ -17,8 +17,8 @@ content for the page, which the user pastes into Cargo themselves; at the user's
 so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer); then, again
 in `site.js`, the ball inverting over the whole of a lit row; then the projects' thumbnails, shown while a project's row
 is lit (`thumbnails.js`, the pictures in `thumbs/`), then a border round them like the box's lines. The catalog, its
-hover and the ball are live (six lines on `5f25a5d`); the thumbnails, border included, were handed over on 2026-12-21
-(seven lines on `d77d983`), see "The exact next step".
+hover, the ball and the thumbnails are live (seven lines on `6c893c9`); the thumbnails' border was handed over on
+2026-12-21 (seven lines on `d77d983`), see "The exact next step".
 
 ## What's done
 
@@ -107,8 +107,8 @@ branch the earlier sessions' designs were applied on); no pull request.
   editor (in a frame); the Architect link and back; the typewriter and Cargo leaving the pictures alone; a missing
   picture (nothing shows) and a slow one (it shows once loaded); `data-fx-thumb`; `--fx-catalog-thumb` 600px and `none`
   and a 0.6s fade set from Cargo's CSS; nothing without `catalog.css` or with the one before; print; less motion; the
-  earlier hover and cursor tests unchanged; end to end with all eleven files from jsDelivr. (Handed over on `6c893c9`;
-  the user asked for the border below before pasting it.)
+  earlier hover and cursor tests unchanged; end to end with all eleven files from jsDelivr. Live: the seven lines on
+  `6c893c9` are in Cargo's panel (checked 2026-12-21, the page's content unchanged).
 - **A border round the thumbnails** (asked for next: "Add a border to the thumbnails in color D6C6B0, with a border
   weight similar to that of the project catalog boxes."): each picture has a border of the box's own line,
   `--fx-catalog-line` of `--fx-catalog-line-color` (2px of #D6C6B0), so it follows those settings, and it fades in and
@@ -124,8 +124,8 @@ branch the earlier sessions' designs were applied on); no pull request.
   page (0.000px off); the earlier thumbnail tests (the fades with the border fading too, 600px and 3px lines and a 0.6s
   fade from Cargo's CSS, the shapes picture's edge beside the border); the layout identical at all 11 sizes; the hover,
   edge and cursor tests; end to end with all eleven files from jsDelivr on `d77d983`.
-- **Handed over** with the seven lines below on `d77d983`: `catalog.css` changed, `thumbnails.js` and `thumbs/` are new
-  since the live `5f25a5d`, the other files are as before; no page content to paste.
+- **Handed over** with the seven lines below on `d77d983`, to replace the seven on `6c893c9`: only `catalog.css`
+  changed since then, the other files are as before; no page content to paste.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/site.css">
@@ -341,8 +341,8 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
-- **The thumbnails in Cargo:** the user replaces the six lines with the seven on `d77d983`; until then the catalog is
-  live without thumbnails.
+- **The border in Cargo:** the user replaces the seven lines on `6c893c9` with the seven on `d77d983`; until then the
+  thumbnails are live without their border.
 - **Sharper thumbnails on Retina screens,** only if the user asks: 1776 x 1776 versions of the pictures, shown at the
   same 888px (see Key decisions).
 - **Real browsers:** everything was tested in Playwright's Chromium on the live site, with phones emulated. Not yet
@@ -352,7 +352,7 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## The exact next step
 
-Check whether the thumbnails are live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
+Check whether the thumbnails' border is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
 `site-design@d77d9838f4e63390b28510748862c1b6d21c91c5/` on all seven lines in `<customhtml>` (it is in the HTML, see
 Gotchas), `thumbnails.js` the last. If they changed anything else in Cargo, re-read the page before working on it.
 Then ask for the next design request.
