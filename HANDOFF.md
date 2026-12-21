@@ -1,7 +1,8 @@
 # Handoff
 
 For a fresh session picking up this repository. Read this first, then `README.md`, which describes every design on the
-site in full. Written 2026-12-21, at the end of the session that redesigned the project catalog on the works page.
+site in full. Written 2026-12-21, at the end of the session that redesigned the project catalog on the works page and
+gave its projects thumbnails on hover.
 
 ## The goal
 
@@ -14,8 +15,9 @@ reworks it.
 The last session redesigned the project catalog on the works page (/home) from the user's mockup: `catalog.css` plus new
 content for the page, which the user pastes into Cargo themselves; at the user's request, a small addition to `site.js`
 so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer); then, again
-in `site.js`, the ball inverting over the whole of a lit row. The catalog and its hover are live (lines on `fc3a19b`);
-the ball change was handed over on 2026-12-21 (lines on `5f25a5d`), see "The exact next step".
+in `site.js`, the ball inverting over the whole of a lit row; then the projects' thumbnails, shown while a project's row
+is lit (`thumbnails.js`, the pictures in `thumbs/`). The catalog, its hover and the ball are live (six lines on
+`5f25a5d`); the thumbnails were handed over on 2026-12-21 (seven lines on `6c893c9`), see "The exact next step".
 
 ## What's done
 
@@ -77,15 +79,45 @@ branch the earlier sessions' designs were applied on); no pull request.
   (transparent, zero alpha and invalid ones do not invert; any color that shows does), the flip at once on entering
   (fill still clear) and on leaving (fill still full), a scroll under a still pointer, all 13 edge rows, the open menu
   and its darkened page as before, the Architect link, and end to end with all six files from jsDelivr.
-- **Handed over** with the six lines below on `5f25a5d`. Only `site.js` changed; the page content is as before.
+- **Handed over** with the six lines on `5f25a5d` (only `site.js` changed). **Live** (checked on 2026-12-21: all six
+  lines on `5f25a5d`, the page content unchanged).
+- **Project thumbnails on hover** (asked for next, with four 888 x 888 pictures: "when you hover over a box that is tied
+  to a specific project, it shows the thumbnail of the project on the right side of the browser *within the catalog box
+  (fades in and out). The thumbnail size must remain true to its size."; the first picture for Golden Record
+  Experience, the second Architect, the third Emotional Response Filter, the last Home+Sentimental=). Asked where
+  exactly, the user chose "Full size, window's right": 888 x 888 against the box's right-hand line, in the middle of
+  the window, staying put as the page scrolls and from row to row, crossfading from one project to the next, never past
+  the box's lines, lying over whatever is under it (the ends of long titles too), smaller only in a window less than
+  888px high. `thumbnails.js` (new, its own line, last) puts a layer of pictures into the box; `catalog.css` places it.
+  The pictures are in `thumbs/` (golden-record, architect, emotional-response-filter, home-sentimental `.webp`), loaded
+  from jsDelivr on the same commit. Three are the uploads byte for byte. The Emotional Response Filter one came with a
+  fully see-through first column and a 93% opaque bottom row (an export artifact: a 1px tan or olive stripe would have
+  shown at its left edge): its ALPH chunk was dropped and the VP8X alpha flag cleared, the VP8 picture data byte for
+  byte the same (decoded, every other pixel identical). All four are sRGB with no EXIF or XMP.
+  Checked: the right picture on each of the four rows and none on the other four at eight window sizes (1918 x 932,
+  1440 x 900, 1440 x 790, 1694 x 1060, 2560 x 1300, 1280 x 720, 1024 x 1366, 3440 x 1440); its size min(888, the
+  window's height, the inside of the box), its right edge on the right-hand line (which stays drawn), centred in the
+  window as far as the box allows, all through a scroll of the whole page (0.00px off); drawn pixel for pixel; frame by
+  frame a fade of about 293ms in and out in step with the row's light (0.2%), the crossfade with the old picture whole
+  under the new one (the page never shows through), a change of mind half-way, out and straight back in, three quick
+  moves, each ending clean; leaving the window; a scroll under a still pointer (the picture is always the lit row's);
+  the ball inverted over the thumbnail (the pointer reaches the row under it); no layer and nothing downloaded on iPhone
+  14, iPad Mini, Pixel 7 and an iPad held sideways; the layout identical to before at all 11 sizes; nothing in Cargo's
+  editor (in a frame); the Architect link and back; the typewriter and Cargo leaving the pictures alone; a missing
+  picture (nothing shows) and a slow one (it shows once loaded); `data-fx-thumb`; `--fx-catalog-thumb` 600px and `none`
+  and a 0.6s fade set from Cargo's CSS; nothing without `catalog.css` or with the one before; print; less motion; the
+  earlier hover and cursor tests unchanged; end to end with all eleven files from jsDelivr.
+- **Handed over** with the seven lines below on `6c893c9`: `catalog.css` changed, `thumbnails.js` and `thumbs/` are new,
+  the other files are as before; no page content to paste.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/site.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/site.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/pagefade.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/typewriter.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/clocktick.js" defer></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/catalog.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/site.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/pagefade.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/typewriter.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/clocktick.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/catalog.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/thumbnails.js" defer></script>
 ```
 
 ### Ticking sound of the menu clock (2026-12-20)
@@ -182,6 +214,39 @@ Merged into the default branch
   `transparent` or zero alpha count as no fill, as they draw none). The flip is instant, as everywhere on the site; the
   inverted ball shows dark blue on the tan.
 
+### Project thumbnails
+- **The place is pure CSS.** The layer is absolutely placed inside the box's lines (inset by `--fx-catalog-line`, so
+  `.fx-catalog` became `position: relative`, which changes nothing else), and the picture frame in it is
+  `position: sticky` with `top: calc(50vh - S / 2)` and `margin-left: auto`: the browser itself keeps it in the middle
+  of the window and stops it at the box's top and bottom, with no script and no lag on scroll. Every ancestor up to
+  `<html>` has `overflow: visible`, so sticky follows the window (bodycopy's `contain: layout` does not stop it,
+  checked). `S` is `min(--fx-catalog-thumb, 100vh, 100cqw, 100cqh)`: the layer is a size container, so the frame is
+  never bigger than the box's inside (behind `@supports`, since a `var()` declaration cannot fall back to an earlier
+  one; without container units it is `min(888px, 100vh)`).
+- **A script for the pictures,** because the page content cannot hold them without a new paste, and `catalog.css` stays
+  pure CSS. It finds the rows by their title's letters (no content change needed), and a row can name its own picture
+  with `data-fx-thumb` (a name in `thumbs/`, an address, or `none`). It finds its own address through
+  `document.currentScript`, so the pictures always come from the same commit as the script.
+- **In step with the row's light:** the row is taken from the mouse events' own target (`mouseover`; a `mouseout` with no
+  `relatedTarget` is the pointer leaving the window), the same hit test the browser uses for `:hover`, so the picture's
+  fade starts in the same frame as the row's (checked: 0.2% apart in every frame). After a scroll or a resize it also
+  looks at `:hover` 150ms later (Chromium sends the mouse events after a scroll too, checked).
+- **The crossfade is managed by the script:** the new picture fades in on top (a rising z-index) while the old one is
+  held whole under it (`fx-held`), and once the new one is in (the fade plus 50ms) the old one is cut, without a fade,
+  out of sight. Back to the held picture before that: the ones over it fade back out. Out and straight back in: it
+  turns round where it is. Pure CSS (two simultaneous fades, or a delayed fade-out) dipped to the page between two
+  pictures or jumped on a quick change of mind.
+- **Ready before shown:** the pictures load as soon as the catalog is there (low priority, about 1.1 MB in all), and a
+  picture shows only once it is decoded (`img.decode()`); a missing one never shows, and one still loading shows when
+  it arrives if the pointer is still on its row.
+- **Only on `(hover: hover)`,** the row's light's own condition: on phones and tablets nothing is built and nothing
+  downloaded. Only with `catalog.css` drawing the box (rows as tables) and `--fx-catalog-thumb` set and not `none`.
+- **It sits on top:** z-index 1 within the page, so the fixed hamburger, the menu and the cursor stay above it (the
+  hamburger shows over its top-right corner when it is near the top of the window). `pointer-events: none`, so the rows
+  under it still take the hover and clicks, and the cursor sees the row (the ball stays inverted over the thumbnail).
+- **Sharpness:** an 888px picture at 888 CSS px is drawn pixel for pixel on ordinary screens and stretched twice on
+  high-density ones (Retina), so it looks a little soft there; 1776px versions would be sharp at the same size.
+
 ### Ticking sound
 - **Its own file and its own line.** The Dec 3 files stay byte for byte as they were, the sound can be removed by
   deleting one line, and if anything in it fails the site carries on silently. It does not hook into `site.js`: it
@@ -218,19 +283,22 @@ Merged into the default branch
 ### Project catalog
 - `catalog.css`: new, the whole feature. Settings at the top: `--fx-catalog-line` 2px, `--fx-catalog-line-color`
   #D6C6B0, `--fx-catalog-space` 0.4, `--fx-catalog-indent` 0.226, `--fx-catalog-label` 0.2355 (phones: label 0.5,
-  indent 0.4), `--fx-catalog-hover-fill` #D6C6B0, `--fx-catalog-hover-text` #5E6B4E, `--fx-catalog-fade` 0.3s. The
-  hover rules are the `@media (hover: hover)` block at the end.
-- `README.md`: `catalog.css` in "Files", the "Project catalog on the works page" section (with "A row lights up"), and
-  its line under "Loading it in Cargo".
+  indent 0.4), `--fx-catalog-hover-fill` #D6C6B0, `--fx-catalog-hover-text` #5E6B4E, `--fx-catalog-fade` 0.3s,
+  `--fx-catalog-thumb` 888px. The hover rules are the `@media (hover: hover)` block, and the thumbnails' place the block
+  after it, at the end.
+- `thumbnails.js`: new, the thumbnails' script. Settings at the top: `THUMBS` (title to picture).
+- `thumbs/`: new, the four pictures.
+- `README.md`: `catalog.css`, `thumbnails.js` and `thumbs/` in "Files", the "Project catalog on the works page" section
+  (with "A row lights up" and "A project's thumbnail"), and both lines under "Loading it in Cargo".
 - `site.js`: `overCatalogLine()` and `lineWidth()`, then `overLitRow()` and `showsColor()`, added next to `overRule()`,
   and one call to each in `overText()`; nothing else in it changed.
-- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `5f25a5d`.
+- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `6c893c9`.
 - Not changed: `site.css`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
-- In Cargo (by the user, not in this repository): /home's content, and the sixth line in the HTML panel.
+- In Cargo (by the user, not in this repository): /home's content, and the sixth and seventh lines in the HTML panel.
 
 Commits: `45b612b` (`catalog.css` and the README), `80b7993` (the cursor over the catalog's lines: `site.js` and the
 README), `fc3a19b` (the hover: `catalog.css` and the README), `5f25a5d` (the ball over a lit row: `site.js` and the
-README).
+README), `6c893c9` (the thumbnails: `thumbnails.js`, `thumbs/`, `catalog.css` and the README).
 
 ### Ticking sound
 - `clocktick.js`: new, the whole feature. Settings at the top: `BEATS` 8, `VOLUME` 0.04, `FADE_IN` 400, `FADE_OUT` 180,
@@ -247,8 +315,10 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
-- **The ball in Cargo:** the user replaces the six lines with the ones on `5f25a5d`; until then the hover is live with
-  the plain white ball over a lit row's fill.
+- **The thumbnails in Cargo:** the user replaces the six lines with the seven on `6c893c9`; until then the catalog is
+  live without thumbnails.
+- **Sharper thumbnails on Retina screens,** only if the user asks: 1776 x 1776 versions of the pictures, shown at the
+  same 888px (see Key decisions).
 - **Real browsers:** everything was tested in Playwright's Chromium on the live site, with phones emulated. Not yet
   checked in Safari, in Firefox or on a real iPhone (Safari's audio, the iPhone's silent switch, the ink alignment and
   the catalog's baselines under other font renderers). Only if the user asks or has a device at hand.
@@ -256,10 +326,10 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## The exact next step
 
-Check whether the ball change is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
-`site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/` on all six lines in `<customhtml>` (it is in the HTML, see
-Gotchas). If they changed anything else in Cargo, re-read the page before working on it. Then ask for the next design
-request.
+Check whether the thumbnails are live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
+`site-design@6c893c9109f46db8ffc77535994ee30fc0e208db/` on all seven lines in `<customhtml>` (it is in the HTML, see
+Gotchas), `thumbnails.js` the last. If they changed anything else in Cargo, re-read the page before working on it.
+Then ask for the next design request.
 
 ## Gotchas
 
@@ -268,10 +338,10 @@ request.
   Answer them in plain words, with no code at all: the user asked for that.
 - **The hand-over format:** when a design change is finished, end with one sentence and then all the Cargo lines in one
   block, every line on the new full commit id, in the order above (`site.css`, `site.js`, `pagefade.js`,
-  `typewriter.js`, `clocktick.js`, `catalog.css`), for example: "Replace the five lines in Cargo's HTML panel with
-  these. Only `clocktick.js` changed, but all five use the new commit, and `pagefade.js` still has no `defer`:". Steps
-  in Cargo itself (such as page content to paste) come before that sentence. When the user asks for the lines, give
-  exactly that block, not test scripts or reports (one was deleted at the user's request).
+  `typewriter.js`, `clocktick.js`, `catalog.css`, `thumbnails.js`), for example: "Replace the five lines in Cargo's
+  HTML panel with these. Only `clocktick.js` changed, but all five use the new commit, and `pagefade.js` still has no
+  `defer`:". Steps in Cargo itself (such as page content to paste) come before that sentence. When the user asks for
+  the lines, give exactly that block, not test scripts or reports (one was deleted at the user's request).
 - Change only what was asked, and say plainly afterwards what changed and what did not: the user checks.
 - The Dec 3 design is final: never touch the four Dec 3 files or the clock's design unless asked. (`site.js` has two
   additions since, both asked for on 2026-12-21: the cursor over the catalog's lines, and over a lit row.)
@@ -279,14 +349,15 @@ request.
   #5E6B4E: #D6C6B0, #D6C6B0: #5E6B4E, #2B2A28: #A0522D, #A0522D: #2B2A28; any other background keeps Cargo's design.
   New menu elements follow these pairs. **Type:** Inter.
 - Pictures the user uploads (such as the switch mockup) do not carry over between sessions; the README describes the
-  result.
+  result. The project thumbnails are the exception: they are in `thumbs/`.
 - No pull request unless asked; the user merges.
 
 ### Loading through jsDelivr and Cargo
 - Pin a full commit id, never a branch or a short id (jsDelivr caches those). After a push, check that jsDelivr serves
   each file identical to the repository (curl it, then cmp) before handing over lines.
-- Every script has a guard (`__fxLoaded`, `__fxFadeLoaded`, `__fxTypewriterLoaded`, `__fxTickLoaded`): if a file's line
-  is in the panel twice, only the first copy runs, so a stale line left above a new one silently wins.
+- Every script has a guard (`__fxLoaded`, `__fxFadeLoaded`, `__fxTypewriterLoaded`, `__fxTickLoaded`,
+  `__fxThumbsLoaded`): if a file's line is in the panel twice, only the first copy runs, so a stale line left above a
+  new one silently wins.
 - `pagefade.js` has no `defer` on purpose: it must run before the first paint, so pages loaded anew (ABOUT / WORKS)
   start in the right color.
 - The live panel can be read without the Cargo editor: the site's HTML carries it in `<customhtml>` and in
@@ -332,6 +403,11 @@ request.
   escape `</` in the JSON) and add the new line to both copies of the HTML panel (`<customhtml>` and
   `site.custom_html`), then route `https://ziangzhu.site/home` to that HTML. Full-page and element screenshots show the
   fixed hamburger wherever it fell, sometimes over the content: that is the screenshot, not the page.
+- To test a whole new set of lines, put them all on a made-up commit (`TESTCOMMIT`) in both copies of the HTML panel and
+  route every `site-design@TESTCOMMIT/...` request to the working copy (the thumbnails included).
+- Playwright's `waitUntil: 'networkidle'` also waits for slow pictures: to test a picture that loads late, go to the page
+  with `'domcontentloaded'`.
+- A picture's see-through edges: decode it on a canvas and look at the alpha of its first and last rows and columns.
 
 ### Git
 - The default branch is `claude/sharp-franklin-efcb9c`, not `main` (`main` exists, at `6f4d3e8`, behind it; it is not
