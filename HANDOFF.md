@@ -13,9 +13,9 @@ reworks it.
 
 The last session redesigned the project catalog on the works page (/home) from the user's mockup: `catalog.css` plus new
 content for the page, which the user pastes into Cargo themselves; at the user's request, a small addition to `site.js`
-so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer). The
-catalog is live (lines on `80b7993`); the hover effect was handed over on 2026-12-21 (lines on `fc3a19b`), see "The
-exact next step".
+so that the cursor inverts over the catalog's lines; then a hover effect (a row lights up under the pointer); then, again
+in `site.js`, the ball inverting over the whole of a lit row. The catalog and its hover are live (lines on `fc3a19b`);
+the ball change was handed over on 2026-12-21 (lines on `5f25a5d`), see "The exact next step".
 
 ## What's done
 
@@ -57,8 +57,9 @@ branch the earlier sessions' designs were applied on); no pull request.
   sentence ("ZIANGZHU... is a multidisciplinary graphic designer") became an ordinary space, which collapses. So the
   blank line between that `<hr />` and "Who constructs bridges..." is gone, and the sentence and everything below sit
   one line higher (46.7px at 1918 x 932, 26px on an iPhone 14). The user was told, with the fix: in /home's Code View
-  type `<br />` right after that `<hr />` (`<hr /><br />`), which gives exactly the old spacing (checked at 1918 x 932,
-  1440 x 900 and iPhone 14).
+  type `<br />` right after that `<hr />`. They did, as `<hr />` then ` <br />` on the next line, which gives exactly
+  the old spacing (checked on the live page at 1918 x 932, 1440 x 900 and iPhone 14; nothing else in the content
+  changed).
 - **A row lights up on hover** (asked for next: "the box's color will turn into D6C6B0, and the text color inside the
   box will turn into 5E6B4E. The hover effect is a fade in and out"): the row under the pointer fills with #D6C6B0 and
   every word in it turns #5E6B4E, a 0.3s `ease` fade both ways, only on devices that hover. Checked frame by frame in
@@ -67,15 +68,24 @@ branch the earlier sessions' designs were applied on); no pull request.
   tan in every frame, the neighbors untouched, row to row (one fades out as the next fades in), reversed half-way, all
   13 edge rows, a settings override in Cargo's CSS, no hover on iPhone 14, iPad Mini and Pixel 7, the layout identical
   to before at all 11 sizes, the cursor tests unchanged, and end to end with all six files from jsDelivr.
-- **Handed over** with the six lines below on `fc3a19b`. Only `catalog.css` changed; the page content is as before.
+- **Handed over** with the six lines on `fc3a19b` (only `catalog.css` changed). **Live** (checked on 2026-12-21).
+- **The ball over a lit row** (asked for next: "Yes, make the ball invert over the lit box too"; the plain white ball was
+  faint on the tan): `site.js`'s `overLitRow()` makes it invert anywhere on the row under the pointer, from the moment
+  the pointer is on it until it leaves, when the row's fill is drawn. Checked: 17 points round rows 2 and 3 at four
+  window sizes (inside a lit row everything inverts; outside the box only the lines' reach, as before), exactly the old
+  results with the old `catalog.css` (no fill), nothing beside a title without `catalog.css`, ten fill settings
+  (transparent, zero alpha and invalid ones do not invert; any color that shows does), the flip at once on entering
+  (fill still clear) and on leaving (fill still full), a scroll under a still pointer, all 13 edge rows, the open menu
+  and its darkened page as before, the Architect link, and end to end with all six files from jsDelivr.
+- **Handed over** with the six lines below on `5f25a5d`. Only `site.js` changed; the page content is as before.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/site.css">
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/site.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/pagefade.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/typewriter.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/clocktick.js" defer></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/catalog.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/site.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/pagefade.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/typewriter.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/clocktick.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/catalog.css">
 ```
 
 ### Ticking sound of the menu clock (2026-12-20)
@@ -161,8 +171,16 @@ Merged into the default branch
   colors (`.page a.active` is `(0,2,1)`); an inline color set in Cargo's editor would still win.
 - **The fill is the row's background,** which paints under its own borders, so a lit row is one solid tan box whose
   edges are the lines; the rows overlap by a line, and every line is tan, so no seam shows.
-- **The cursor was left as it is:** over the empty part of a lit row the ball is the plain white one (faint on the tan),
-  over its words and lines the inverted one. Changing that needs `site.js`, so the user was asked.
+- **The ball over a lit row:** at first left as it was (plain white over the fill, faint on the tan); the user was asked,
+  because it needs `site.js`, and said yes. `overLitRow()` decides by the row under the pointer, not by the fill's
+  color: the cursor looks on each mouse move (and shortly after a scroll, click or key), the very moment the fill starts
+  to fade in or out, so the color then is still the old one. The row is found with `elementFromPoint` plus `closest()`
+  on `catalog.css`'s row selectors, so it is exactly the row that is `:hover`, and a row under the open menu or its
+  darkened page is not found. It counts only when the fill is drawn: the device hovers (`catalog.css` lights rows only
+  on `(hover: hover)`), the row is laid out as `catalog.css`'s box (`display: table`), and `--fx-catalog-hover-fill` is
+  a color that shows (`showsColor()` lets the browser read it through a detached element's style: empty, invalid,
+  `transparent` or zero alpha count as no fill, as they draw none). The flip is instant, as everywhere on the site; the
+  inverted ball shows dark blue on the tan.
 
 ### Ticking sound
 - **Its own file and its own line.** The Dec 3 files stay byte for byte as they were, the sound can be removed by
@@ -204,14 +222,15 @@ Merged into the default branch
   hover rules are the `@media (hover: hover)` block at the end.
 - `README.md`: `catalog.css` in "Files", the "Project catalog on the works page" section (with "A row lights up"), and
   its line under "Loading it in Cargo".
-- `site.js`: `overCatalogLine()` and `lineWidth()` added next to `overRule()`, and one call to it in `overText()`;
-  nothing else in it changed.
-- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `fc3a19b`.
+- `site.js`: `overCatalogLine()` and `lineWidth()`, then `overLitRow()` and `showsColor()`, added next to `overRule()`,
+  and one call to each in `overText()`; nothing else in it changed.
+- `HANDOFF.md`: this file, in its own commits. They change no site file, so the Cargo lines stay on `5f25a5d`.
 - Not changed: `site.css`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
 - In Cargo (by the user, not in this repository): /home's content, and the sixth line in the HTML panel.
 
 Commits: `45b612b` (`catalog.css` and the README), `80b7993` (the cursor over the catalog's lines: `site.js` and the
-README), `fc3a19b` (the hover: `catalog.css` and the README).
+README), `fc3a19b` (the hover: `catalog.css` and the README), `5f25a5d` (the ball over a lit row: `site.js` and the
+README).
 
 ### Ticking sound
 - `clocktick.js`: new, the whole feature. Settings at the top: `BEATS` 8, `VOLUME` 0.04, `FADE_IN` 400, `FADE_OUT` 180,
@@ -228,11 +247,8 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
-- **The hover in Cargo:** the user replaces the six lines with the ones on `fc3a19b`; until then the catalog is live
-  without the hover. Also theirs to do: the `<br />` after the `<hr />` above "Who constructs bridges..." (see "What's
-  done"), if they want the old spacing back.
-- **The ball over a lit row:** the user was asked whether it should invert over the empty part of a lit row too (a
-  change in `site.js`, `overText`); wait for their answer.
+- **The ball in Cargo:** the user replaces the six lines with the ones on `5f25a5d`; until then the hover is live with
+  the plain white ball over a lit row's fill.
 - **Real browsers:** everything was tested in Playwright's Chromium on the live site, with phones emulated. Not yet
   checked in Safari, in Firefox or on a real iPhone (Safari's audio, the iPhone's silent switch, the ink alignment and
   the catalog's baselines under other font renderers). Only if the user asks or has a device at hand.
@@ -240,11 +256,10 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## The exact next step
 
-Check whether the hover is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
-`site-design@fc3a19bc95d3c7d98dd59dc169d778888b05a579/` on all six lines in `<customhtml>`, and in the page content
-whether the `<hr />` above "Who constructs bridges..." is followed by `<br />` (both are in the HTML, see Gotchas). If
-they changed anything else in Cargo, re-read the page before working on it. Then take the user's answer about the ball
-over a lit row, and the next design request.
+Check whether the ball change is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
+`site-design@5f25a5d4bb6aa22353d58013d002a89e1367e484/` on all six lines in `<customhtml>` (it is in the HTML, see
+Gotchas). If they changed anything else in Cargo, re-read the page before working on it. Then ask for the next design
+request.
 
 ## Gotchas
 
@@ -258,8 +273,8 @@ over a lit row, and the next design request.
   in Cargo itself (such as page content to paste) come before that sentence. When the user asks for the lines, give
   exactly that block, not test scripts or reports (one was deleted at the user's request).
 - Change only what was asked, and say plainly afterwards what changed and what did not: the user checks.
-- The Dec 3 design is final: never touch the four Dec 3 files or the clock's design unless asked. (`site.js` has one
-  addition since, asked for on 2026-12-21: the cursor over the catalog's lines.)
+- The Dec 3 design is final: never touch the four Dec 3 files or the clock's design unless asked. (`site.js` has two
+  additions since, both asked for on 2026-12-21: the cursor over the catalog's lines, and over a lit row.)
 - **Colors:** #D6C6B0 tan, #5E6B4E olive, #A0522D sienna, #2B2A28 near-black. Menu pairs (background: text and lines):
   #5E6B4E: #D6C6B0, #D6C6B0: #5E6B4E, #2B2A28: #A0522D, #A0522D: #2B2A28; any other background keeps Cargo's design.
   New menu elements follow these pairs. **Type:** Inter.
