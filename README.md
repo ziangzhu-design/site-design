@@ -253,13 +253,15 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
   - **The cursor** inverts over the titles and labels as over any text, grows over a linked title, and inverts over the
     box's lines as over the page's other lines: within a few pixels of a line, along it (`site.js`, `overCatalogLine`;
     the lines are the borders of the rows, not `<hr>` rules). Only where the catalog is what the pointer is on, so a
-    line under the open menu does not count. A lit row changes nothing in this: over its empty part the ball is the
-    plain white one, over its words and lines the inverted one.
+    line under the open menu does not count. Over a lit row the ball inverts anywhere on it, so it never sits white on
+    the tan (`site.js`, `overLitRow`): from the moment the pointer is on the row, as its fill starts to fade in, until
+    the moment it leaves. Only when the fill is drawn: with `catalog.css` there and `--fx-catalog-hover-fill` a color
+    that shows (not `transparent`).
   - **It stands on its own:** pure CSS, with its own line in the HTML panel; it changes nothing in Cargo's page and no
     other file. Without it the rows show as plain Cargo text, each label under its title.
 - **Custom cursor** - white breathing ball (mouse devices only) that grows over clickable
   things and inverts over text, images, Cargo's own clock, the clock in the menu, the hamburger,
-  horizontal rules and the lines of the project catalog on the works page. Over
+  horizontal rules, and the lines and the lit row of the project catalog on the works page. Over
   expandable images (where the browser would show its zoom-in / zoom-out cursor) it morphs into
   a square, with the same breathing and inverting. The color flip is instant (no fade between the
   white and the inverted ball); only the cursor's first appearance, its growth over links and the

@@ -963,6 +963,34 @@
       var style = cs["border" + side + "Style"];
       return style === "none" || style === "hidden" ? 0 : parseFloat(cs["border" + side + "Width"]) || 0;
     }
+    // The row of the catalog that the pointer is on lights up (catalog.css fills it, on devices that hover), so the ball
+    // inverts anywhere on it, not only over its words and lines. The row counts from the moment the pointer is on it,
+    // as its fill starts to fade in: what decides is the row under the pointer, never the fill's color half-way. Only
+    // where that row is what the pointer is on (not under the open menu), and only when the fill is drawn: catalog.css is
+    // there (the row is laid out as its box) and its fill (--fx-catalog-hover-fill) is a color that shows.
+    var hoverQuery = window.matchMedia("(hover: hover)");
+    function overLitRow(px, py) {
+      if (!hoverQuery.matches || !document.getElementsByClassName("fx-catalog").length) return false;
+      var hit = document.elementFromPoint(px, py);
+      var row = hit && hit.closest && hit.closest(".fx-catalog > .cmtitlebasicalt-, .fx-catalog > a > .cmtitlebasicalt-");   // as in catalog.css
+      if (!row) return false;
+      var cs = getComputedStyle(row);
+      if (cs.display !== "table" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.05) return false;
+      return showsColor(cs.getPropertyValue("--fx-catalog-hover-fill"));
+    }
+    // True when a CSS color shows: not empty, not invalid (the browser drops it, as catalog.css's fill then does), not
+    // transparent
+    var colorProbe = document.createElement("i").style;
+    function showsColor(value) {
+      colorProbe.backgroundColor = "";
+      colorProbe.backgroundColor = String(value || "").trim();
+      var v = colorProbe.backgroundColor;
+      if (!v || v === "transparent") return false;
+      var m = /^rgba?\(([^)]*)\)$/.exec(v);
+      if (!m) return true;
+      var parts = m[1].split(/[\s,\/]+/).filter(Boolean);
+      return parts.length < 4 || parseFloat(parts[3]) > 0;
+    }
     // The clock in the menu is drawn as one picture and never takes a click, so look at its box
     function overClock(px, py) {
       if (!document.documentElement.classList.contains("fx-clock-up")) return false;
@@ -972,7 +1000,7 @@
       return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
     }
     function overText(px, py) {
-      if (overRule(px, py) || overCatalogLine(px, py) || overClock(px, py)) return true;
+      if (overRule(px, py) || overCatalogLine(px, py) || overLitRow(px, py) || overClock(px, py)) return true;
       var els = [];
       collect(document, px, py, els, 0);
       for (var i = 0; i < els.length; i++) {
