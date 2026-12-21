@@ -215,6 +215,12 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     4:3 (an iPad held sideways) "Howitzer Patriot MFG" and "Home+Sentimental=" too. A word too long for its row
     breaks rather than running out of the box; "Home+Sentimental=" breaks after the "+" (a `<wbr />` in it marks the
     place).
+  - **A row lights up** under the pointer: it fills with tan (#D6C6B0), over its lines too, so it becomes one solid
+    tan box, and every word in it - title, label, link - turns olive (#5E6B4E). It fades in over 0.3 seconds (as the
+    hamburger's color does), and fades back out when the pointer leaves; going from row to row, one fades out as the
+    next fades in. The words fade in step with the fill, and the lines stay tan throughout. Only on a computer (a
+    pointer that hovers, as for the custom cursor): on a phone or tablet a tap leaves no row lit. A fade of color is not
+    motion, so it stays for visitors who ask for less motion, as the clock's switch keeps its color fade.
   - **Editing it in Cargo:** the catalog is ordinary text in the page: open /home in Cargo and switch to Code View. It
     is one `<div class="fx-catalog">` with one line per project, each label inside its title's span:
 
@@ -236,14 +242,19 @@ Custom CSS/JS for https://ziangzhu.site (Cargo 3), loaded through jsDelivr.
     line in Code View. The rows also hold together if Cargo leaves line breaks between them or after a label, if a
     label is empty or left out, if a link is put round a whole row or round a title and its label together (links in
     the catalog are never underlined), and if Cargo's own border setting is used on a title.
-  - **What can be set:** at the top of `catalog.css`: `--fx-catalog-line` (2px), `--fx-catalog-space` (0.4),
-    `--fx-catalog-indent` (0.226) and `--fx-catalog-label` (0.2355; on phones 0.5, with an indent of 0.4). They can
-    also be set in Cargo's CSS editor, whose CSS comes after this file and so wins: `.fx-catalog { --fx-catalog-line:
-    3px; }`, and for phones `.mobile .fx-catalog { --fx-catalog-label: 0.6; }`.
+  - **What can be set:** at the top of `catalog.css`: `--fx-catalog-line` (2px), `--fx-catalog-line-color` (#D6C6B0),
+    `--fx-catalog-space` (0.4), `--fx-catalog-indent` (0.226), `--fx-catalog-label` (0.2355; on phones 0.5, with an
+    indent of 0.4), and for a lit row `--fx-catalog-hover-fill` (#D6C6B0), `--fx-catalog-hover-text` (#5E6B4E) and
+    `--fx-catalog-fade` (0.3s). They can also be set in Cargo's CSS editor, whose CSS comes after this file and so wins:
+    `.fx-catalog { --fx-catalog-line: 3px; }`, `.fx-catalog { --fx-catalog-hover-text: #a0522d; --fx-catalog-fade:
+    0.5s; }`, and for phones `.mobile .fx-catalog { --fx-catalog-label: 0.6; }`. The lines' color is a setting of its
+    own (it used to be the titles' color), so that the lines stay tan while a lit row's words turn olive; changing the
+    titles' color in Cargo's text style no longer changes the lines - change `--fx-catalog-line-color` with it.
   - **The cursor** inverts over the titles and labels as over any text, grows over a linked title, and inverts over the
     box's lines as over the page's other lines: within a few pixels of a line, along it (`site.js`, `overCatalogLine`;
     the lines are the borders of the rows, not `<hr>` rules). Only where the catalog is what the pointer is on, so a
-    line under the open menu does not count.
+    line under the open menu does not count. A lit row changes nothing in this: over its empty part the ball is the
+    plain white one, over its words and lines the inverted one.
   - **It stands on its own:** pure CSS, with its own line in the HTML panel; it changes nothing in Cargo's page and no
     other file. Without it the rows show as plain Cargo text, each label under its title.
 - **Custom cursor** - white breathing ball (mouse devices only) that grows over clickable

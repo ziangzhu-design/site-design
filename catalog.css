@@ -1,10 +1,12 @@
 /* Catalog - loaded into Cargo through jsDelivr, as its OWN stylesheet (see README.md).
    The project catalog on the works page (/home), drawn as one box of rows: each project a row, its title on the
    left, its label (Branding, Typeface, ...) at the bottom right, on the same line as the title's last line. Lines
-   run round the box and between the rows, in the titles' color. The rows are Cargo's own text, written in the page's
-   Code View, so everything in them can be changed in Cargo: the words, the links, the order, more rows or fewer.
+   run round the box and between the rows. The rows are Cargo's own text, written in the page's Code View, so
+   everything in them can be changed in Cargo: the words, the links, the order, more rows or fewer.
    The title keeps its Cargo text style, CM_Title_Basic_Alt (Inter Bold, 8rem), and the box is measured from it,
    so it grows and shrinks with the window as the title does.
+   On a computer, the row under the pointer lights up: it fills with the lines' tan and its words turn olive, fading
+   in and out.
 
    In the page's Code View a catalog is this, one line per project:
      <div class="fx-catalog">
@@ -18,14 +20,20 @@
 
 /* The settings can also be changed in Cargo, in its CSS editor (Cargo puts its CSS after this file, so it wins):
      .fx-catalog { --fx-catalog-line: 3px; }
+     .fx-catalog { --fx-catalog-hover-text: #a0522d; --fx-catalog-fade: 0.5s; }
      .mobile .fx-catalog { --fx-catalog-label: 0.6; }    (phones, whose label and indent are set apart, below) */
 .fx-catalog {
   /* ---- what can be set here (sizes in title sizes: 1 = the title's font size) --------------------------------- */
   --fx-catalog-line: 2px;       /* the box's lines, as thick as the page's other lines */
+  --fx-catalog-line-color: #d6c6b0;    /* the lines' color: the titles' tan (its own setting, so the lines stay tan
+                                          while the words of a lit row turn olive) */
   --fx-catalog-space: 0.4;      /* from a line to the title's capitals, above and below, and from the label to the
                                    right-hand line */
   --fx-catalog-indent: 0.226;   /* from the left-hand line to the title */
   --fx-catalog-label: 0.2355;   /* the label's size */
+  --fx-catalog-hover-fill: #d6c6b0;    /* a lit row: its fill */
+  --fx-catalog-hover-text: #5e6b4e;    /* a lit row: its words (title, label, links) */
+  --fx-catalog-fade: 0.3s;      /* how long a row takes to light up, and to go back (as the hamburger's color fade) */
   /* ------------------------------------------------------------------------------------------------------------- */
   display: block;
   margin: 0.5rem 0;             /* where a Cargo line (hr) would sit: the box's top line takes the place of one */
@@ -56,7 +64,7 @@
   box-sizing: border-box;
   width: 100%;
   margin: calc(-1 * var(--fx-catalog-line)) 0 0;
-  border: var(--fx-catalog-line) solid currentColor;
+  border: var(--fx-catalog-line) solid var(--fx-catalog-line-color);
   border-spacing: 0;
   padding: calc((var(--fx-catalog-space) - 0.2367) * 1em) calc(var(--fx-catalog-space) * 1em)
     calc((var(--fx-catalog-space) - 0.236) * 1em) calc(var(--fx-catalog-indent) * 1em);
@@ -99,4 +107,29 @@
 .fx-catalog .cmtitlebasicalt- .cmtextbasicalt:empty,
 .fx-catalog .cmtitlebasicalt- .cmtextbasicalt ~ br {
   display: none;
+}
+
+/* A lit row: the one under the pointer fills with tan, over its lines too (one solid box, its edges on the lines),
+   and every word in it turns olive - the title, the label, a link, an italic word - fading in, and fading back out
+   when the pointer leaves. Only where there is a pointer that hovers (a computer), so that on a phone or tablet a tap
+   never leaves a row lit. The words fade together: each of them fades its own color, in step with the row's.
+   A fade of color is not motion, so it stays for visitors who ask for less motion (as the clock's switch does). */
+@media (hover: hover) {
+  .fx-catalog > .cmtitlebasicalt-,
+  .fx-catalog > a > .cmtitlebasicalt- {
+    transition: background-color var(--fx-catalog-fade) ease, color var(--fx-catalog-fade) ease;
+  }
+  .fx-catalog > .cmtitlebasicalt- *,
+  .fx-catalog > a > .cmtitlebasicalt- * {
+    transition: color var(--fx-catalog-fade) ease;
+  }
+  .fx-catalog > .cmtitlebasicalt-:hover,
+  .fx-catalog > a > .cmtitlebasicalt-:hover {
+    background-color: var(--fx-catalog-hover-fill);
+    color: var(--fx-catalog-hover-text);
+  }
+  .fx-catalog > .cmtitlebasicalt-:hover *,
+  .fx-catalog > a > .cmtitlebasicalt-:hover * {
+    color: var(--fx-catalog-hover-text);
+  }
 }
