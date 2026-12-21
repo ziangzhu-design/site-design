@@ -1,7 +1,7 @@
 # Handoff
 
 For a fresh session picking up this repository. Read this first, then `README.md`, which describes every design on the
-site in full. Written 2026-12-20, at the end of the session that added the ticking sound to the menu clock.
+site in full. Written 2026-12-21, at the end of the session that redesigned the project catalog on the works page.
 
 ## The goal
 
@@ -11,13 +11,54 @@ design refinements, one request at a time, asked for by the user in conversation
 `55b6c53`) is final in the user's eyes ("perfect, and it goes on from there"): new work is added on top of it and never
 reworks it.
 
-The last session added a ticking sound to the clock in the site menu, with an ON / OFF switch. That work is finished,
-merged and live. The user moved to a new session to work with Ultracode on (see "Ultracode" under Gotchas).
+The last session redesigned the project catalog on the works page (/home) from the user's mockup: `catalog.css` plus new
+content for the page, which the user pastes into Cargo themselves. It was handed over on 2026-12-21; see "The exact next
+step" for checking whether it is live.
 
 ## What's done
 
-Everything below is merged into the default branch, `claude/sharp-franklin-efcb9c`
-([ziangzhu-design/site-design#1](https://github.com/ziangzhu-design/site-design/pull/1)), and live on the site.
+### Project catalog (2026-12-21)
+
+Committed straight to the default branch, `claude/sharp-franklin-efcb9c`, as the user asked (they named it as the
+branch the earlier sessions' designs were applied on); no pull request.
+
+- **The design** (the user's mockup, 1694 x 1060): one box of rows, a row per project, the title on the left and its
+  label small at the bottom right, tan lines round the box and between the rows. The user asked to keep the font and
+  "the same text size for the title of the project only", to make it "an editable element in Cargo so I can adjust it
+  manually", and for the box to fit "the browser and screen dimensions". `README.md` ("Project catalog on the works
+  page") describes the result in full.
+- **The content is Cargo text**, not built by a script: in /home's Code View the catalog is one
+  `<div class="fx-catalog">` with a line per project, `<span class="cmtitlebasicalt-">Title<span
+  class="cmtextbasicalt">Label</span></span>` (the README has the block). It replaces the old catalog (numbered titles,
+  labels over short lines, and the two `<hr>` lines round it); the rest of the page content is unchanged, byte for byte.
+  Rows, in order: Howitzer Patriot MFG (Branding), Project Huabian (Branding), Emotional Response Filter (Conceptual |
+  UIUX), Architect (Typeface, linked to `architect_new` as before), Golden Record Experience (Editorial | UIUX),
+  Home+Sentimental= (Editorial), NutraGo (Branding), MetGo (UIUX).
+- **`catalog.css`**, pure CSS with its own Cargo line. Each row is the title's span as a `display: table`, its label a
+  `table-cell` (`vertical-align: bottom`, with a bottom padding that puts the label's baseline on the title's last
+  baseline). Rows overlap by the line's thickness so neighbors share one line.
+- **Checked** in Playwright's Chromium on the live page with the content swapped in, at 1918 x 932, 1694 x 1060, 1440 x
+  900, 2560 x 1300, 1280 x 720, 1024 x 1366, iPhone 14, iPhone SE, Pixel 7, iPad Mini and iPad landscape: no errors, no
+  overflow, labels on the title's baseline within about 1px, every element above the catalog in exactly the same place,
+  the box's top line exactly where the old top line was, the footer as far below the box as it was below the old bottom
+  line; the cursor and the Architect link work. Edge cases (stray `<br>`s, empty or missing labels, a link or italics
+  round a whole row or round a title and its label, Cargo's own border setting on a title, very long words) all hold.
+- **Handed over** with the six lines below and the full new /home content to paste in Code View (select all, paste).
+  Until the user does both, the live site still shows the old catalog and the five lines on `6f4d3e8`.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/site.css">
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/pagefade.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/typewriter.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/clocktick.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@45b612b9621b12489601f069b044bfc5a4e783af/catalog.css">
+```
+
+### Ticking sound of the menu clock (2026-12-20)
+
+Merged into the default branch
+([ziangzhu-design/site-design#1](https://github.com/ziangzhu-design/site-design/pull/1)) and live.
 
 - **Ticking sound** (`clocktick.js`, its own script with its own Cargo line): while the menu clock is up it ticks like a
   fine Swiss mechanical watch (the brief: human-centered, comforting, clean, mechanical, artisanal; "think of the
@@ -38,7 +79,8 @@ Everything below is merged into the default branch, `claude/sharp-franklin-efcb9
   the letters.
 - **A line under the switch**, like the menu's own two lines.
 - `README.md` describes all of it ("Ticking sound of the menu clock").
-- **Cargo's HTML panel** holds these five lines, all on the merge commit (checked on the live site on 2026-12-20):
+- **Cargo's HTML panel** held these five lines, all on the merge commit (checked on the live site on 2026-12-20 and
+  again on 2026-12-21, before the catalog was handed over):
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ziangzhu-design/site-design@6f4d3e8b2a4c0ca5618de6e9e65baaa2e5566182/site.css">
@@ -50,6 +92,35 @@ Everything below is merged into the default branch, `claude/sharp-franklin-efcb9
 
 ## Key decisions and why
 
+### Project catalog
+- **Cargo text plus a stylesheet, no script.** The user wanted to edit the catalog in Cargo, so the words, links and
+  rows live in the page and `catalog.css` only styles them; nothing changes the page, and without the file the rows
+  show as plain text. It is its own file and line, so the Dec 3 files stay as they were.
+- **The title's size is the base unit.** The title stays CM_Title_Basic_Alt at 8rem (2rem on phones), as asked, and
+  every space is a share of it, measured from the mockup (title 80.26 image px): 0.4 from a line to the capitals above
+  and below them, 0.226 from the left line to the title (its ink at about 0.29, as in the mockup), 0.4 from the label to
+  the right line, the label 0.2355 of the title (Inter Regular: its ink matches 400, not Light; letter-spacing -0.054em,
+  as measured). So the box fits any window as Cargo's text does. The mockup looks drawn at 64px titles, 15px labels and
+  2px lines, viewed at 125%.
+- **2px lines,** the page's own `<hr>` thickness and the mockup's at its own scale.
+- **Phones:** a label of 0.2355 of a 2rem title would be about 5.6px, so on `.mobile` it is 0.5 of the title, and the
+  title starts 0.4 from the line (0.226 looked cramped there).
+- **A table, not flex or a float:** a table keeps all of a title's inline content (links, italics, spaces) in one
+  anonymous cell; flex would drop the spaces round inline elements, and a floated label dropped under the title with an
+  empty band when it did not fit beside it. With the table the title wraps instead and the label stays on its last line.
+- **Robust to what Cargo's editor may do:** `display: table !important` (Cargo's border setting for text writes
+  `display: inline-block` inline); `display: contents` (via `:has()`) on anything wrapped round a label together with
+  title words; `<br>`s between rows or after a label hidden; links in the catalog never underlined (Cargo underlines
+  links outside a text style and in CM_Text_Basic_Alt).
+- **`Home+<wbr />Sentimental=`:** in windows about 4:3 or squarer that word is wider than its row, and it broke before
+  the "=" (the old catalog did the same); the `<wbr />` makes it break after the "+". If Cargo's editor ever drops it,
+  only that break changes.
+- **Settings in Cargo:** Cargo puts its own CSS after `<customhtml>`, so a rule in Cargo's CSS editor wins over
+  `catalog.css` at equal specificity: `.fx-catalog { --fx-catalog-line: 3px; }` works there (checked).
+- **The cursor does not invert over the box's lines:** `site.js` inverts only over `<hr>` elements, and the lines are
+  borders. Making it invert there needs a change to `site.js`, a Dec 3 file: offered to the user, not done.
+
+### Ticking sound
 - **Its own file and its own line.** The Dec 3 files stay byte for byte as they were, the sound can be removed by
   deleting one line, and if anything in it fails the site carries on silently. It does not hook into `site.js`: it
   watches the class `fx-clock-up` that `site.js` puts on `<html>` while the clock is up.
@@ -82,10 +153,24 @@ Everything below is merged into the default branch, `claude/sharp-franklin-efcb9
 
 ## Files changed
 
+### Project catalog
+- `catalog.css`: new, the whole feature. Settings at the top: `--fx-catalog-line` 2px, `--fx-catalog-space` 0.4,
+  `--fx-catalog-indent` 0.226, `--fx-catalog-label` 0.2355 (phones: label 0.5, indent 0.4).
+- `README.md`: `catalog.css` in "Files", the "Project catalog on the works page" section, and its line under "Loading it
+  in Cargo".
+- `HANDOFF.md`: this file, in its own commit after `45b612b`. It changes no site file, so the Cargo lines stay on
+  `45b612b`.
+- Not changed: `site.css`, `site.js`, `pagefade.js`, `typewriter.js` (still the Dec 3 bytes) and `clocktick.js`.
+- In Cargo (by the user, not in this repository): /home's content, and the sixth line in the HTML panel.
+
+Commit: `45b612b` (`catalog.css` and the README).
+
+### Ticking sound
 - `clocktick.js`: new, the whole feature. Settings at the top: `BEATS` 8, `VOLUME` 0.04, `FADE_IN` 400, `FADE_OUT` 180,
   `TONE` 1, `SWITCH` true, `SWITCH_FADE` 400.
 - `README.md`: the "Ticking sound of the menu clock" section, and its line under "Loading it in Cargo".
-- `HANDOFF.md`: this file. It changes no site file, so the Cargo lines stay on `6f4d3e8`.
+- `HANDOFF.md`: the handoff notes, in their own commit (`566c36e`). They change no site file, so the Cargo lines stayed
+  on `6f4d3e8`.
 - Not changed, and not to be changed unless the user asks: `site.css`, `site.js`, `pagefade.js` and `typewriter.js`
   (the same bytes as on Dec 3, `55b6c53`), and the clock's design (drawn in `site.js`, colored in `site.css`).
 
@@ -94,18 +179,22 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 ## Open TODOs
 
+- **The catalog in Cargo:** the user pastes the new /home content (Code View) and the six lines (HTML panel). Until then
+  the live site has the old catalog. If they paste only the content, the catalog shows as plain text; if only the
+  lines, nothing changes.
+- **Offered, not done:** making the cursor invert over the catalog's lines (a change to `site.js`, so only if the user
+  says yes).
 - **Real browsers:** everything was tested in Playwright's Chromium on the live site, with phones emulated. Not yet
-  checked in Safari, in Firefox or on a real iPhone (Safari's audio, the iPhone's silent switch, the ink alignment under
-  other font renderers). Only if the user asks or has a device at hand.
-- **Ultracode:** it was not available in the old session. Turn it on at the start of the new one if the user wants it
-  (see Gotchas).
-- **Nothing else is pending.** No design request is open.
+  checked in Safari, in Firefox or on a real iPhone (Safari's audio, the iPhone's silent switch, the ink alignment and
+  the catalog's baselines under other font renderers). Only if the user asks or has a device at hand.
+- **Ultracode:** see Gotchas, if the user brings it up.
 
 ## The exact next step
 
-Once the user has Ultracode on (they open `/config` in the new session, switch on Dynamic workflows, then send
-`/effort ultracode` on its own; only they can do this, and `get_session` shows whether it took), ask for the next design
-request. Change no file before then.
+Check whether the catalog is live: fetch https://ziangzhu.site/home with a browser User-Agent and look for
+`class="fx-catalog"` in the page content and the `catalog.css` line in `<customhtml>` (both are in the HTML, see
+Gotchas). If both are there, confirm with the user that it looks as they designed it; if they changed anything in
+Cargo, re-read the page before working on it. Then ask for the next design request.
 
 ## Gotchas
 
@@ -113,10 +202,11 @@ request. Change no file before then.
 - Messages marked "(not website design)" or "(not site design)" are about something else (git, sessions, settings).
   Answer them in plain words, with no code at all: the user asked for that.
 - **The hand-over format:** when a design change is finished, end with one sentence and then all the Cargo lines in one
-  block, every line on the new full commit id, in the order above, for example: "Replace the five lines in Cargo's HTML
-  panel with these. Only `clocktick.js` changed, but all five use the new commit, and `pagefade.js` still has no
-  `defer`:". When the user asks for the lines, give exactly that block, not test scripts or reports (one was deleted at
-  the user's request).
+  block, every line on the new full commit id, in the order above (`site.css`, `site.js`, `pagefade.js`,
+  `typewriter.js`, `clocktick.js`, `catalog.css`), for example: "Replace the five lines in Cargo's HTML panel with
+  these. Only `clocktick.js` changed, but all five use the new commit, and `pagefade.js` still has no `defer`:". Steps
+  in Cargo itself (such as page content to paste) come before that sentence. When the user asks for the lines, give
+  exactly that block, not test scripts or reports (one was deleted at the user's request).
 - Change only what was asked, and say plainly afterwards what changed and what did not: the user checks.
 - The Dec 3 design is final: never touch the four Dec 3 files or the clock's design unless asked.
 - **Colors:** #D6C6B0 tan, #5E6B4E olive, #A0522D sienna, #2B2A28 near-black. Menu pairs (background: text and lines):
@@ -147,6 +237,19 @@ request. Change no file before then.
   `/home`, and About is `/about-me`.
 - The clock is an SVG in design units 1003 x 442; the right edge of its dark panel is the clock's right edge, where
   ON / OFF end.
+- **Order of styles:** `<customhtml>` (the HTML panel's lines) is the first thing in `<body>`, and Cargo's own site CSS
+  (the text styles) comes after it. So at equal specificity Cargo's CSS wins over this repository's stylesheets.
+- **Text styles** are classes on spans (CM_Title_Basic_Alt is `.cmtitlebasicalt-`, CM_Text_Basic_Alt
+  `.cmtextbasicalt`), each `display: block`, with a `.mobile` rule for phones (`body.mobile`, Cargo's mobile view, also
+  on a portrait tablet such as 1024 x 1366; not on an iPad held sideways). Links inside each style have their own rule
+  (`.cmtitlebasicalt- a` is not underlined; `.cmtextbasicalt a` and `bodycopy a` are).
+- **Page content** is stored as HTML (Code View shows it). It is in the site's HTML twice: inside `<bodycopy>` and in
+  `__PRELOADED_STATE__` (`pages.byId.<page id>.content`; /home is `G2902109730`). Cargo keeps custom HTML in it (a
+  `<style>` block on `/`, `data-` attributes in the menu), and its documentation says classes of one's own can be used;
+  that the `fx-catalog` class survives Cargo's editor is confirmed once the catalog is live. Cargo's editor once wrote
+  an inline `display: inline-block; border-width: 0rem; ...` onto a title span (its border setting for text).
+- Inter's metrics (for lining things up by the letters): ascent 0.969, descent 0.241, capitals 0.727 of the size. In a
+  line of height 1.2 the capitals start 0.2367 below its top and the baseline is 0.236 above its bottom.
 
 ### Testing (Playwright's Chromium is installed)
 - Test on the live site by routing the jsDelivr URL of the file under test to the local file (`context.route` on
@@ -155,10 +258,15 @@ request. Change no file before then.
 - Cargo answers 403 to Playwright's own `route.fetch()`. To rewrite a page's HTML in a test, fetch it with curl and a
   browser User-Agent instead.
 - The cursor's "grow over a link" class, `fx-link`, is on `.fx-cursor`, not on `<html>`.
+- To test new page content, rewrite both copies of it in the fetched HTML (`<bodycopy>` and `__PRELOADED_STATE__`;
+  escape `</` in the JSON) and add the new line to both copies of the HTML panel (`<customhtml>` and
+  `site.custom_html`), then route `https://ziangzhu.site/home` to that HTML. Full-page and element screenshots show the
+  fixed hamburger wherever it fell, sometimes over the content: that is the screenshot, not the page.
 
 ### Git
-- The default branch is `claude/sharp-franklin-efcb9c`, not `main` (`main` exists, at the same commit). Each session
-  works on its own `claude/...` branch, and the user merges it into the default branch.
+- The default branch is `claude/sharp-franklin-efcb9c`, not `main` (`main` exists, at `6f4d3e8`, behind it; it is not
+  used). Until 2026-12-20 each session worked on its own `claude/...` branch and the user merged it; on 2026-12-21 the
+  user asked for the work to go straight onto `claude/sharp-franklin-efcb9c`. Ask the user which they want.
 - A session cannot change repository settings such as the default branch: the proxy refuses those writes. The user does
   that on GitHub (Settings, General, Default branch).
 
