@@ -109,6 +109,7 @@ branch the earlier sessions' designs were applied on); no pull request.
   crossfade, the border and the pictures are as before. `thumbnails.js` and the thumbnail part of `catalog.css` were
   rewritten for it, with one new setting, `--fx-catalog-thumb-gap`. The user was told the one thing that comes with
   "to the right of the cursor": with the pointer at the start of a title, the thumbnail covers the rest of that title.
+  Asked whether it should wait past the title's end instead, the user chose "Keep it at the cursor".
   Checked on the live page with these files, in Chromium, in Firefox 162 and in WebKitGTK 2.52 (Safari's engine; real
   windows there, moved over with the system's mouse), at normal and double density:
   - the proportions: off the screen itself, at densities 0.9, 1, 1.1, 1.25, 1.5 and 2, every thumbnail as many screen
@@ -248,8 +249,9 @@ Merged into the default branch
   it; inside the box's top and bottom lines when the box is higher than it is; and always 16px (`EDGE`) from the top and
   bottom of the window, which counts more than the box.
 - **What it covers:** the user asked for it to the right of the cursor, so at the start of a title it covers the rest of
-  that title. The alternative, if they ask: hold it past the lit title's end until the cursor has passed it (for the
-  two longest titles that is nearly where the first version stood, so it would not follow the cursor there).
+  that title. The alternative was to hold it past the lit title's end until the cursor has passed it (for the two
+  longest titles that is nearly where the first version stood, so it would not follow the cursor there). Offered both,
+  the user chose to keep it at the cursor: decided, do not offer it again.
 - **The size:** `min(444px, 33.1rem)`: half of 888, exactly 444 in the user's window (1918 x 932, where a rem is
   13.42px), and in lower windows in step with the titles (always about 2.6 rows). In Cargo's mobile view on a computer
   (a narrow window; a rem is larger there and the titles smaller) it is 13rem.
@@ -357,7 +359,6 @@ Commits: `7775d3b` (the sound), `540a3c3` (softer), `1cc7a8d` (the switch, quiet
 
 - **The new thumbnails in Cargo:** the user replaces the seven lines on `6c893c9` with the seven on `a1be6f6`; until
   then the first version is live (888px, at the right of the box, no border).
-- **The thumbnail and the start of a title,** only if the user asks: see "What it covers" in Key decisions.
 - **Safari and phones:** the thumbnails were tested in Chromium, Firefox and WebKitGTK (Safari's engine on Linux, not
   Safari itself); everything else in Chromium only, with phones emulated. Not yet checked in Safari or on a real iPhone
   (the ball's inverting, Safari's audio, the iPhone's silent switch, the ink alignment and the catalog's baselines under
